@@ -1,0 +1,139 @@
+# ==============================================================
+# IBO-TS — Git Ignore
+# ==============================================================
+
+# ── Secrets & environment ────────────────────────────────────
+.env
+backend/.env
+scanner/.env
+*.local
+backend/.env.*
+!backend/.env.example
+
+# ── Databases & runtime data ─────────────────────────────────
+data/
+backend/data/
+scanner/data/
+scanner_data/
+*.db
+*.db-shm
+*.db-wal
+*.sqlite3
+detected_signals.json
+live_trades.json
+live_trades.csv
+scanner.log
+scanner_signals/
+
+# ── Keys & certificates ──────────────────────────────────────
+*.jks
+*.keystore
+*.p12
+*.key
+backend/static/downloads/*.apk
+nginx/ssl/
+scanner/api_keys.json
+
+# ── Android build outputs ────────────────────────────────────
+android/app/build/
+android/.gradle/
+android/build/
+android/local.properties
+android/app/keystore/
+*.apk
+
+# ── Python ───────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+
+# ── Node / editor / OS ───────────────────────────────────────
+node_modules/
+.DS_Store
+Thumbs.db
+.vscode/
+.kilo/
+.kilocode/
+logs/
+tools/bin/
+
+# Directories placeholder files that must stay
+!data/.gitkeep
+
+# ── GitHub Pages build output ──────────────────────────────
+stage/
+
+# ── Wrangler local cache ─────────────────────────────────
+.wrangler/
+
+# root env example
+!.env.example
+
+# Downloaded APK for Cloudflare Pages landing
+pages/downloads/
+
+# start-stack container/config sync state (per-machine)
+.cfgstate/
+
+# deployer/ctl mutual-exclusion lock
+.deployer.lock
+
+# Local Windows scripts and configs
+nginx/nginx-windows.conf
+tools/test_cf_credentials.py
+tools/cf_manager.py
+tools/save_tunnel_token.py
+tools/setup_cloudflared_service.py
+tools/cutover_dns_to_vps.py
+tools/update_tunnel_ingress.py
+tools/download_cloudflared.py
+tools/install_windows_services.ps1
+tools/run_stack_windows.ps1
+tools/test_local_endpoints.py
+tools/test_auth_flow.py
+tools/check_system_health.py
+TEXT_GUIDE.md
+
+# ── Telemetry, heartbeat & runtime loop sync files ───────────
+codespace_sync.json
+backend/codespace_sync.json
+ai_keys_status.json
+ai_models_cache.json
+ai_keys_override.txt
+xxx.txt
+.codespace_runtime/
+.ai_key.vault
+.mcp_state.json
+
+# ── Local scratch, backups & crash dumps ────────────────────
+scratch/
+backups/
+bckupsrc/
+docker_legacy_backup/
+*.mdmp
+hs_err_pid*
+replay_pid*
+*.log
+!logs/.gitkeep
+engine_phase.json
+fix_crypto_lock.py
+
+
+# bridgecode (minimal root + CLI runtime)
+.opencode/
+.claude/
+.agents/
+.gemini/
+.mcp.json
+opencode.json
+
+# AutoClaw KDream data
+.autoclaw/
+
+scanner/engine/new_engine/adaptive_state.json
+
+backend/credentials/
+frontend/tsconfig.tsbuildinfo

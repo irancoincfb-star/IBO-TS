@@ -1,0 +1,221 @@
+name: Build & Release APK
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+  workflow_dispatch:
+    inputs:
+      version_name:
+        description: 'Version name (e.g. 2.6.0)'
+        required: false
+        default: '2.6.0'
+
+jobs:
+  build:
+    name: Build Signed Release APK
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      DEPLOY_AVAILABLE: ${{ secrets.SERVER_SSH_HOST }}
+    defaults:
+      run:
+        working-directory: android
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: gradle
+
+      - name: Prepare Android SDK (preinstalled on ubuntu-latest)
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+          echo "SDK: $ANDROID_HOME"
+          echo "Platforms:" && ls "$ANDROID_HOME/platforms" || true
+          echo "Build-tools:" && ls "$ANDROID_HOME/build-tools" || true
+
+      # ── Extract version from tag ──────────────────────────
+      - name: Set version info
+        id: version
+        run: |
+          TAG="${{ github.ref_name }}"
+          # Strip leading 'v': v2.1.0 → 2.1.0
+          VERSION_NAME="${TAG#v}"
+          # If manual dispatch with custom version
+          if [ -n "${{ github.event.inputs.version_name }}" ]; then
+            VERSION_NAME="${{ github.event.inputs.version_name }}"
+          fi
+          # Safety: ensure only digits and dots (e.g. when dispatching on a branch)
+          if ! [[ "$VERSION_NAME" =~ ^[0-9]+(\.[0-9]+){0,3}$ ]]; then
+            VERSION_NAME="2.1.${{ github.run_number }}"
+          fi
+          # Version code = major*10000 + minor*100 + patch
+          IFS='.' read -r major minor patch <<< "$VERSION_NAME"
+          VERSION_CODE=$(( ${major:-2}*10000 + ${minor:-1}*100 + ${patch:-0} ))
+          # Safety: never allow a build with a versionCode lower than the last
+          # published release — stores reject downgrades.
+          if [ "$VERSION_CODE" -lt 20310 ]; then
+            echo "::warning::versionCode $VERSION_CODE < 20310 (last published v2.3.9); bumping to 20310"
+            VERSION_CODE=20310
+          fi
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            TAG_NAME="v${VERSION_NAME}"
+          else
+            TAG_NAME="${TAG}"
+          fi
+          echo "TAG_NAME=$TAG_NAME"          >> $GITHUB_ENV
+          echo "VERSION_NAME=$VERSION_NAME"  >> $GITHUB_ENV
+          echo "VERSION_CODE=$VERSION_CODE"  >> $GITHUB_ENV
+          echo "APK_NAME=ibo-ts-trader-v${VERSION_NAME}.apk" >> $GITHUB_ENV
+          echo "Version: $VERSION_NAME ($VERSION_CODE)"
+
+      # ── Restore SAME keystore every time ─────────────────
+      # IMPORTANT: Using the same keystore = same signing identity
+      # = Google builds trust over time = warning disappears
+      - name: Restore keystore from secret
+        run: |
+          mkdir -p app/keystore
+          echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 --decode > app/keystore/ibo-ts-release.jks
+          # Verify it's a valid JKS file
+          file app/keystore/ibo-ts-release.jks
+
+      - name: Grant gradlew permission
+        run: chmod +x gradlew
+
+      # ── Build ─────────────────────────────────────────────
+      - name: Build Release APK
+        env:
+          KEYSTORE_PATH:      keystore/ibo-ts-release.jks
+          KEYSTORE_PASSWORD:  ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS:          ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD:       ${{ secrets.KEY_PASSWORD }}
+          VERSION_CODE:       ${{ env.VERSION_CODE }}
+          VERSION_NAME:       ${{ env.VERSION_NAME }}
+        run: ./gradlew assembleRelease --no-daemon --stacktrace
+
+      # ── Rename & verify APKs ──────────────────────────────
+      - name: Rename & verify APKs
+        run: |
+          for apk in \
+            ibo-ts_bazar.apk \
+            ibo-ts_myket.apk \
+            ibo-ts_charkhoneh.apk \
+            ibo-ts_global.apk \
+            ibo-ts_uptodown.apk \
+            ibo-ts_apkpure.apk \
+            ibo-ts_aptoide.apk \
+            ibo-ts_huawei.apk \
+            ibo-ts_samsung.apk \
+            ibo-ts_xiaomi.apk; do
+            find app/build/outputs/apk -name "$apk" -exec cp {} "../$apk" \;
+            if [ -f "../$apk" ]; then
+              echo "$apk size: $(du -sh "../$apk" | cut -f1)"
+              $ANDROID_SDK_ROOT/build-tools/34.0.0/apksigner verify --verbose "../$apk" | head -3 || true
+            else
+              echo "::error::Expected APK $apk was not built!"
+              exit 1
+            fi
+          done
+
+      # ── Upload as artifacts ──────────────────────────────
+      - name: Upload APK artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: apks-${{ env.VERSION_NAME }}
+          path: |
+            ibo-ts_bazar.apk
+            ibo-ts_myket.apk
+            ibo-ts_charkhoneh.apk
+            ibo-ts_global.apk
+            ibo-ts_uptodown.apk
+            ibo-ts_apkpure.apk
+            ibo-ts_aptoide.apk
+            ibo-ts_huawei.apk
+            ibo-ts_samsung.apk
+            ibo-ts_xiaomi.apk
+          retention-days: 90
+
+      # ── Create GitHub Release ─────────────────────────────
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.TAG_NAME }}
+          name: "IBO-TS v${{ env.VERSION_NAME }}"
+          body: |
+            ## 📱 IBO-TS Multi-Store Official APK Releases — نسخه ${{ env.VERSION_NAME }}
+
+            بسته‌های نصبی اختصاصی برای استورهای داخلی و بین‌المللی:
+
+            ### 🇮🇷 بسته‌های استورهای رسمی ایران (متصل به سرور ایران):
+            1. **`ibo-ts_bazar.apk`** — نسخه رسمی کافه‌بازار (مجهز به پرداخت درون‌برنامه‌ای بازار + Consume خودکار)
+            2. **`ibo-ts_myket.apk`** — نسخه رسمی مایکت (مجهز به پرداخت درون‌برنامه‌ای مایکت)
+            3. **`ibo-ts_charkhoneh.apk`** — نسخه رسمی چارخونه ایرانسل (حالت همراه)
+
+            ### 🌐 بسته‌های استورهای مستقل بین‌المللی (پرداخت تتر آزاد):
+            4. **`ibo-ts_uptodown.apk`** — نسخه رسمی مارکت بین‌المللی Uptodown
+            5. **`ibo-ts_apkpure.apk`** — نسخه رسمی مارکت جهانی APKPure
+            6. **`ibo-ts_aptoide.apk`** — نسخه رسمی مارکت جهانی Aptoide
+            7. **`ibo-ts_global.apk`** — نسخه مستقل جهانی (دانلود مستقیم سایت و تلگرام)
+
+            ### 📱 بسته‌های استورهای رسمی سازندگان موبایل (OEM Companion Mode):
+            8. **`ibo-ts_huawei.apk`** — نسخه رسمی Huawei AppGallery
+            9. **`ibo-ts_samsung.apk`** — نسخه رسمی Samsung Galaxy Store
+            10. **`ibo-ts_xiaomi.apk`** — نسخه رسمی Xiaomi GetApps
+
+            ### 📋 مشخصات فنی مشترک
+            - نسخه: `${{ env.VERSION_NAME }}`
+            - کد بیلد: `${{ env.VERSION_CODE }}`
+            - حداقل اندروید: 7.0 (API 24)
+            - هدف اندروید: 14.0 (API 34)
+            - امضا: v1 + v2 + v3 Release Certificate
+            - ترافیک ارتباطی: فقط HTTPS امن
+          files: |
+            ibo-ts_bazar.apk
+            ibo-ts_myket.apk
+            ibo-ts_charkhoneh.apk
+            ibo-ts_global.apk
+            ibo-ts_uptodown.apk
+            ibo-ts_apkpure.apk
+            ibo-ts_aptoide.apk
+            ibo-ts_huawei.apk
+            ibo-ts_samsung.apk
+            ibo-ts_xiaomi.apk
+          draft: false
+          prerelease: false
+          make_latest: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # ── (اختیاری) کپی APK به سرور برای دانلود مستقیم ───
+      - name: Deploy APK to server
+        if: env.DEPLOY_AVAILABLE != ''
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host:     ${{ secrets.SERVER_SSH_HOST }}
+          username: ${{ secrets.SERVER_SSH_USER }}
+          key:      ${{ secrets.SERVER_SSH_KEY }}
+          source:   "ibo-ts_bazar.apk,ibo-ts_myket.apk,ibo-ts_charkhoneh.apk,ibo-ts_global.apk,ibo-ts_uptodown.apk,ibo-ts_apkpure.apk,ibo-ts_aptoide.apk,ibo-ts_huawei.apk,ibo-ts_samsung.apk,ibo-ts_xiaomi.apk"
+          target:   /opt/ibo-ts/backend/static/downloads/
+          strip_components: 0
+          overwrite: true
+        continue-on-error: true
+
+      - name: Rename to fixed filename on server
+        if: env.DEPLOY_AVAILABLE != ''
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host:     ${{ secrets.SERVER_SSH_HOST }}
+          username: ${{ secrets.SERVER_SSH_USER }}
+          key:      ${{ secrets.SERVER_SSH_KEY }}
+          script: |
+            cd /opt/ibo-ts/backend/static/downloads/
+            cp -f ibo-ts_bazar.apk ibo-ts-trader.apk
+            echo "Deployed: $(ls -lh ibo-ts_*.apk ibo-ts-trader.apk)"
+        continue-on-error: true
