@@ -63,6 +63,15 @@ except ModuleNotFoundError as exc:
     knowledge_routes = None
     print("[knowledge] ChromaDB is unavailable; knowledge RAG endpoints are disabled", flush=True)
 
+# Keeps the project_knowledge ChromaDB collection current on every boot.
+# Same optional-ChromaDB guard; a missing/failed index is never fatal.
+try:
+    from core.project_knowledge_indexer import reindex_project_knowledge
+except ModuleNotFoundError as exc:
+    if exc.name != "chromadb":
+        raise
+    reindex_project_knowledge = None
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 STATIC_DIR = BASE_DIR / "static"
 
@@ -98,6 +107,9 @@ async def lifespan(app: FastAPI):
             await init_db()
             async with async_session() as session:
                 await seed_default_data(session)
+        if reindex_project_knowledge is not None:
+            import asyncio as _asyncio_api
+            _asyncio_api.create_task(_asyncio_api.to_thread(reindex_project_knowledge, app))
         await init_rate_limiter()
         try:
             yield
@@ -124,6 +136,9 @@ async def lifespan(app: FastAPI):
                               "https://ibo-ts.com/api/v1/health")
     self_ping_interval = int(os.getenv("RENDER_SELF_PING_INTERVAL", "240"))
     ping_task = None
+    if reindex_project_knowledge is not None:
+        asyncio.create_task(asyncio.to_thread(reindex_project_knowledge, app))
+
     if self_ping_url:
         async def _self_ping():
             await asyncio.sleep(30)
