@@ -3,7 +3,7 @@ import { useI18n } from '../../i18n';
 import { Newspaper, ArrowRight } from '../common/TailwindIcons';
 
 interface NewsViewProps {
-  onNavigateTab: (tab: string) => void;
+  onNavigateTab?: (tab: string) => void;
   onBackToDashboard?: () => void;
 }
 
@@ -34,7 +34,7 @@ interface NewsArticle {
 const trendIcon = (trend: string | null) =>
   trend === 'bullish' ? '\u{1F7E2}\u2B06\uFE0F' : trend === 'bearish' ? '\u{1F534}\u2B07\uFE0F' : '\u26AA';
 
-export const NewsView: React.FC<NewsViewProps> = ({ onNavigateTab }) => {
+export const NewsView: React.FC<NewsViewProps> = () => {
   const { locale } = useI18n();
   const isEn = locale === 'en';
 
