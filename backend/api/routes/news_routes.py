@@ -154,6 +154,31 @@ async def list_news_json(
     }
 
 
+@router.get("/article/{slug}", include_in_schema=False)
+async def get_news_article_json(slug: str, db: AsyncSession = Depends(get_db)):
+    """JSON article payload for the React SPA's own /news/{slug} view (same-origin,
+    proxied by the Cloudflare Worker's /api/* passthrough on both ibo-ts.ir and ibo-ts.com)."""
+    article = (
+        await db.execute(select(NewsArticle).where(NewsArticle.slug == slug))
+    ).scalar_one_or_none()
+    if article is None:
+        raise HTTPException(status_code=404, detail="news_article_not_found")
+    return {
+        "slug": article.slug,
+        "title_fa": article.title_fa,
+        "title_en": article.title_en,
+        "body_fa": article.body_fa,
+        "body_en": article.body_en,
+        "hashtags_fa": article.hashtags_fa,
+        "hashtags_en": article.hashtags_en,
+        "pairs": article.pairs,
+        "trend": article.trend,
+        "source_name": article.source_name,
+        "source_url": article.source_url,
+        "published_at": article.published_at.isoformat() if article.published_at else None,
+    }
+
+
 def _lang_from_host(request: Request) -> str:
     host = (request.headers.get("host") or "").lower()
     return "fa" if host.endswith(".ir") or "ibo-ts.ir" in host else "en"

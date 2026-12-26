@@ -20,6 +20,7 @@ import { SupportView } from './components/support/SupportView';
 import { FeaturesView } from './components/features/FeaturesView';
 import { AboutView } from './components/info/AboutView';
 import { FaqView } from './components/info/FaqView';
+import { NewsView } from './components/info/NewsView';
 import { TermsView } from './components/info/TermsView';
 import { PrivacyView } from './components/info/PrivacyView';
 import { AiGuideView } from './components/info/AiGuideView';
@@ -45,6 +46,7 @@ export type AppTab =
   | 'features'
   | 'about'
   | 'faq'
+  | 'news'
   | 'terms'
   | 'privacy'
   | 'ai'
@@ -63,6 +65,7 @@ const ROUTE_TO_TAB: Record<string, AppTab> = {
   '/features': 'features',
   '/about': 'about',
   '/faq': 'faq',
+  '/news': 'news',
   '/terms': 'terms',
   '/privacy': 'privacy',
   '/ai': 'ai',
@@ -79,6 +82,9 @@ const AppContent: React.FC = () => {
       }
       if (p.startsWith('/features/')) {
         return 'features';
+      }
+      if (p.startsWith('/news/')) {
+        return 'news';
       }
       if (ROUTE_TO_TAB[p]) {
         return ROUTE_TO_TAB[p];
@@ -594,6 +600,13 @@ const AppContent: React.FC = () => {
 
         {activeTab === 'faq' && (
           <FaqView
+            onNavigateTab={(tab) => navigateToTab(tab as any)}
+            onBackToDashboard={() => navigateToTab('dashboard')}
+          />
+        )}
+
+        {activeTab === 'news' && (
+          <NewsView
             onNavigateTab={(tab) => navigateToTab(tab as any)}
             onBackToDashboard={() => navigateToTab('dashboard')}
           />

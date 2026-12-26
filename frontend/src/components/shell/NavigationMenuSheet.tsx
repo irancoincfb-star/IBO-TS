@@ -58,12 +58,6 @@ export const NavigationMenuSheet: React.FC<NavigationMenuSheetProps> = ({
   if (!isOpen) return null;
 
   const handleItemClick = (tabId: string) => {
-    if (tabId === 'news') {
-      const base = locale === 'fa' ? 'https://ibo-ts.ir' : 'https://ibo-ts.com';
-      window.open(`${base}/news`, '_blank', 'noopener,noreferrer');
-      onClose();
-      return;
-    }
     onNavigateTab(tabId);
   };
 

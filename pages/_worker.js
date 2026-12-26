@@ -31,6 +31,7 @@ function rewriteSeo(html, url) {
     '/pricing': ['Plans & Pricing | IBO-TS',"Compare IBO-TS plans and subscription options. Review each plan's details before purchase."],
     '/affiliate': ['Affiliate Program | IBO-TS','IBO-TS affiliate program information. Review participation terms and details before joining.'],
     '/faq': ['FAQ | IBO-TS','Answers to common questions about IBO-TS features, connections, subscriptions, and usage.'],
+    '/news': ['Crypto Market News | IBO-TS','Latest crypto market news and analysis, continuously updated by IBO-TS. Market commentary only, not financial advice.'],
     '/support': ['Support | IBO-TS','How to contact IBO-TS support and access guides and resources.'],
     '/download': ['Download & Access | IBO-TS','Review IBO-TS access and download options. Check device compatibility before installing.'],
     '/about': ['About IBO-TS','Learn about IBO-TS, its mission, and product approach to market analysis and trading workflow tools.'],
@@ -46,6 +47,7 @@ function rewriteSeo(html, url) {
     '/pricing': ['پلن‌ها و قیمت‌گذاری | IBO-TS','پلن‌ها و گزینه‌های اشتراک IBO-TS را مقایسه کنید. جزئیات هر پلن را پیش از خرید بررسی کنید.'],
     '/affiliate': ['برنامه همکاری | IBO-TS','اطلاعات برنامه همکاری IBO-TS. شرایط و جزئیات مشارکت را قبل از اقدام بررسی کنید.'],
     '/faq': ['سوالات متداول | IBO-TS','پاسخ سوالات متداول درباره امکانات، اتصال‌ها، اشتراک و استفاده از IBO-TS.'],
+    '/news': ['اخبار بازار کریپتو | IBO-TS','آخرین اخبار و تحلیل‌های بازار کریپتو، به‌روزرسانی مداوم توسط IBO-TS. صرفاً تحلیل خبری است، نه توصیه سرمایه‌گذاری.'],
     '/support': ['پشتیبانی | IBO-TS','راه‌های ارتباط با پشتیبانی IBO-TS و دسترسی به راهنما و منابع.'],
     '/download': ['دانلود و دسترسی | IBO-TS','گزینه‌های دسترسی و دانلود IBO-TS را بررسی کنید. سازگاری دستگاه را پیش از نصب بررسی کنید.'],
     '/about': ['درباره IBO-TS','با IBO-TS، مأموریت و رویکرد محصول برای ابزارهای تحلیل بازار و گردش‌کار معاملاتی آشنا شوید.'],
@@ -139,6 +141,16 @@ export default {
           { status: 502, headers: { 'content-type': 'application/json; charset=utf-8' } }
         );
       }
+    }
+
+    // SPA fallback for dynamic news article slugs: /news/<slug> has no literal
+    // static file, so serve the same /news/index.html shell and let the React
+    // app's client-side router (and the backend JSON API it calls) take it
+    // from there, same as every other client-routed deep link in this app.
+    if (/^\/news\/[^/]+\/?$/i.test(path)) {
+      const shellUrl = new URL(url.toString());
+      shellUrl.pathname = '/news/index.html';
+      request = new Request(shellUrl.toString(), request);
     }
 
     // Static assets passthrough
