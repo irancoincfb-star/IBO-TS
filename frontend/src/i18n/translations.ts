@@ -35,6 +35,7 @@ export const translations: Record<'fa' | 'en', Record<string, string>> = {
     'dock.dashboard': 'داشبورد',
     'dock.signals': 'ربات خودکار',
     'dock.pricing': 'اشتراک',
+    'dock.news': 'اخبار',
     'dock.app': 'اپلیکیشن',
     'dock.logout': 'خروج',
 
@@ -251,6 +252,7 @@ export const translations: Record<'fa' | 'en', Record<string, string>> = {
     'dock.dashboard': 'Dashboard',
     'dock.signals': 'Auto Bot',
     'dock.pricing': 'Pricing',
+    'dock.news': 'News',
     'dock.app': 'App',
     'dock.logout': 'Log Out',
 

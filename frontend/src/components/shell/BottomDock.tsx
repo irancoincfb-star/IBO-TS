@@ -4,7 +4,7 @@ import {
   LayoutDashboard,
   Radio,
   Gem,
-  Headphones
+  Newspaper
 } from '../common/TailwindIcons';
 import { useI18n } from '../../i18n';
 
@@ -138,29 +138,29 @@ export const BottomDock: React.FC<BottomDockProps> = ({
           </span>
         </button>
 
-        {/* 5. پشتیبانی (Support) */}
+        {/* 5. اخبار بازار (Market News) */}
         <button
-          onClick={() => onNavigateTab('support')}
+          onClick={() => onNavigateTab('news')}
           className={`flex flex-col items-center justify-center gap-1 w-full h-full text-center transition-all duration-200 relative ${
-            activeTab === 'support'
+            activeTab === 'news'
               ? 'text-slate-900 font-black'
               : 'text-slate-500 hover:text-slate-800'
           }`}
         >
-          {activeTab === 'support' && (
+          {activeTab === 'news' && (
             <span className="absolute -top-1 inset-x-3 h-1 bg-gradient-to-r from-brand-600 via-brand-600 to-purple-600 animate-gradient-flow rounded-full shadow-sm shadow-brand-500/50" />
           )}
-          <Headphones
+          <Newspaper
             className={`h-5 w-5 ${
-              activeTab === 'support' ? 'stroke-[2.5px] text-brand-600' : 'stroke-2 text-slate-400'
+              activeTab === 'news' ? 'stroke-[2.5px] text-brand-600' : 'stroke-2 text-slate-400'
             }`}
           />
           <span
             className={`text-[10px] leading-none tracking-tight ${
-              activeTab === 'support' ? 'font-black text-slate-900' : 'font-bold'
+              activeTab === 'news' ? 'font-black text-slate-900' : 'font-bold'
             }`}
           >
-            {t('common.support')}
+            {t('dock.news')}
           </span>
         </button>
       </div>

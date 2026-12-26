@@ -22,6 +22,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigateTab }) => {
               <li><a href="/features" onClick={(e)=>{e.preventDefault(); onNavigateTab('features');}} className="hover:text-brand-600 transition-colors">{t('nav.features')}</a></li>
               <li><a href="/performance" onClick={(e)=>{e.preventDefault(); onNavigateTab('performance');}} className="hover:text-brand-600 transition-colors">{t('nav.performance')}</a></li>
               <li><a href="/pricing" onClick={(e)=>{e.preventDefault(); onNavigateTab('pricing');}} className="hover:text-brand-600 transition-colors">{t('nav.pricing')}</a></li>
+              <li><a href="/news" onClick={(e)=>{e.preventDefault(); onNavigateTab('news');}} className="hover:text-brand-600 transition-colors">{t('dock.news')}</a></li>
               {canAccessAffiliate && (
                 <li>
                   <button

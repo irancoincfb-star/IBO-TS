@@ -13,6 +13,7 @@ import {
   WalletIcon,
   SignalIcon,
   TrophyIcon,
+  NewspaperIcon,
   ArrowTrendingUpIcon,
   ArrowTrendingDownIcon,
   AdjustmentsHorizontalIcon,
@@ -79,6 +80,7 @@ export const Wallet = WalletIcon;
 export const Radio = SignalIcon;
 export const Activity = SignalIcon;
 export const Trophy = TrophyIcon;
+export const Newspaper = NewspaperIcon;
 export const TrendingUp = ArrowTrendingUpIcon;
 export const TrendingDown = ArrowTrendingDownIcon;
 export const Sliders = AdjustmentsHorizontalIcon;
