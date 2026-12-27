@@ -138,6 +138,10 @@ async def list_news_json(
             select(NewsArticle).order_by(desc(NewsArticle.published_at)).limit(limit)
         )
     ).scalars().all()
+    def _excerpt(text: str, n: int = 160) -> str:
+        text = (text or "").strip()
+        return text if len(text) <= n else text[:n].rsplit(" ", 1)[0] + "…"
+
     return {
         "status": "ok",
         "items": [
@@ -145,8 +149,13 @@ async def list_news_json(
                 "slug": r.slug,
                 "title_fa": r.title_fa,
                 "title_en": r.title_en,
+                "excerpt_fa": _excerpt(r.body_fa),
+                "excerpt_en": _excerpt(r.body_en),
+                "hashtags_fa": r.hashtags_fa,
+                "hashtags_en": r.hashtags_en,
                 "pairs": r.pairs,
                 "trend": r.trend,
+                "source_name": r.source_name,
                 "published_at": r.published_at.isoformat() if r.published_at else None,
             }
             for r in rows
