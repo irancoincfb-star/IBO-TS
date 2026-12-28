@@ -1,10 +1,11 @@
+import asyncio
 from logging.config import fileConfig
 import os
 import sys
 from pathlib import Path
 
-from sqlalchemy import engine_from_config
 from sqlalchemy import pool
+from sqlalchemy.ext.asyncio import async_engine_from_config
 
 from alembic import context
 
@@ -27,17 +28,14 @@ from core.seo_supervisor import models as seo_models  # noqa: F401  register SEO
 target_metadata = Base.metadata
 
 # Override sqlalchemy.url from environment
-# Use synchronous SQLite for Alembic migrations
 DATABASE_URL = os.getenv("DATABASE_URL", "sqlite+aiosqlite:///./data/vault.db")
-# Convert async URL to sync for Alembic
-SYNC_DATABASE_URL = DATABASE_URL
-if SYNC_DATABASE_URL.startswith("sqlite+aiosqlite://"):
-    SYNC_DATABASE_URL = SYNC_DATABASE_URL.replace("sqlite+aiosqlite://", "sqlite://")
-elif SYNC_DATABASE_URL.startswith("postgresql+asyncpg://"):
-    SYNC_DATABASE_URL = SYNC_DATABASE_URL.replace("postgresql+asyncpg://", "postgresql+psycopg2://")
-elif SYNC_DATABASE_URL.startswith("postgres://"):
-    SYNC_DATABASE_URL = SYNC_DATABASE_URL.replace("postgres://", "postgresql+psycopg2://")
-config.set_main_option("sqlalchemy.url", SYNC_DATABASE_URL)
+# Normalize to an async driver URL, matching core/vault/database.py
+ASYNC_DATABASE_URL = DATABASE_URL
+if ASYNC_DATABASE_URL.startswith("postgres://"):
+    ASYNC_DATABASE_URL = ASYNC_DATABASE_URL.replace("postgres://", "postgresql+asyncpg://", 1)
+elif ASYNC_DATABASE_URL.startswith("postgresql://") and "+asyncpg" not in ASYNC_DATABASE_URL:
+    ASYNC_DATABASE_URL = ASYNC_DATABASE_URL.replace("postgresql://", "postgresql+asyncpg://", 1)
+config.set_main_option("sqlalchemy.url", ASYNC_DATABASE_URL)
 
 
 def run_migrations_offline() -> None:
@@ -54,24 +52,25 @@ def run_migrations_offline() -> None:
         context.run_migrations()
 
 
-def run_migrations_online() -> None:
-    """Run migrations in 'online' mode."""
-    connectable = engine_from_config(
+def do_run_migrations(connection) -> None:
+    context.configure(connection=connection, target_metadata=target_metadata)
+    with context.begin_transaction():
+        context.run_migrations()
+
+
+async def run_migrations_online() -> None:
+    """Run migrations in 'online' mode using the async engine."""
+    connectable = async_engine_from_config(
         config.get_section(config.config_ini_section, {}),
         prefix="sqlalchemy.",
         poolclass=pool.NullPool,
     )
-
-    with connectable.connect() as connection:
-        context.configure(
-            connection=connection, target_metadata=target_metadata
-        )
-
-        with context.begin_transaction():
-            context.run_migrations()
+    async with connectable.connect() as connection:
+        await connection.run_sync(do_run_migrations)
+    await connectable.dispose()
 
 
 if context.is_offline_mode():
     run_migrations_offline()
 else:
-    run_migrations_online()
+    asyncio.run(run_migrations_online())
