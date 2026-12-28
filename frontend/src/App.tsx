@@ -33,6 +33,7 @@ import { PricingService } from './services/pricing';
 import { AffiliateService } from './services/affiliate';
 import { dispatchToast } from './services/toast';
 import { LogIn, LogOut, User, Headphones, Zap, ShieldCheck, Users, Lock } from './components/common/TailwindIcons';
+import { AppErrorBoundary, NotFoundPage, OfflinePage } from './components/status/StatusPages';
 
 export type AppTab =
   | 'dashboard'
@@ -51,7 +52,8 @@ export type AppTab =
   | 'terms'
   | 'privacy'
   | 'ai'
-  | 'admin-affiliate';
+  | 'admin-affiliate'
+  | 'not-found';
 
 const ROUTE_TO_TAB: Record<string, AppTab> = {
   '/dashboard': 'dashboard',
@@ -72,29 +74,17 @@ const ROUTE_TO_TAB: Record<string, AppTab> = {
   '/ai': 'ai',
 };
 
-const isUnknownPathname = (): boolean => {
-  if (typeof window === 'undefined') return false;
-  const p = window.location.pathname.toLowerCase().replace(/\/+$/, '') || '/';
-  if (p === '/' || p.startsWith('/admin') || p.startsWith('/features/') || p.startsWith('/news/')) return false;
-  return !ROUTE_TO_TAB[p];
-};
 
 const AppContent: React.FC = () => {
   const { locale, t } = useI18n();
-  const isOnline = useOnlineStatus();
-  const [isNotFound, setIsNotFound] = useState<boolean>(isUnknownPathname);
-
   const getInitialTab = (): AppTab => {
     if (typeof window !== 'undefined') {
       const p = window.location.pathname.toLowerCase().replace(/\/+$/, '') || '/';
-      if (p.startsWith('/admin')) {
-        return 'admin-affiliate';
-      }
-      if (p.startsWith('/features/')) {
-        return 'features';
-      }
-      if (p.startsWith('/news/')) {
-        return 'news';
+      if (p === '/') return 'dashboard';
+      if (KNOWN_PREFIXES.some((prefix) => p.startsWith(prefix))) {
+        if (p.startsWith('/admin')) return 'admin-affiliate';
+        if (p.startsWith('/features/')) return 'features';
+        if (p.startsWith('/news/')) return 'news';
       }
       if (ROUTE_TO_TAB[p]) {
         return ROUTE_TO_TAB[p];
@@ -107,6 +97,8 @@ const AppContent: React.FC = () => {
       if (sp.get('admin') === 'true') {
         return 'admin-affiliate';
       }
+      // Unknown path, no tab param, not a known prefix -> real 404
+      return 'not-found';
     }
     return 'dashboard';
   };
@@ -386,6 +378,19 @@ const AppContent: React.FC = () => {
     currentUser.subscription_status !== 'none'
   );
 
+  if (isOffline) {
+    return <OfflinePage locale={locale === 'en' ? 'en' : 'fa'} />;
+  }
+
+  if (activeTab === 'not-found') {
+    return (
+      <NotFoundPage
+        locale={locale === 'en' ? 'en' : 'fa'}
+        onBackToDashboard={() => navigateToTab('dashboard')}
+      />
+    );
+  }
+
   return (
     <div className="min-h-screen bg-white text-slate-900 flex flex-col font-sans">
       {/* Elevated Floating RGB Glass Header */}
@@ -655,23 +660,10 @@ const AppContent: React.FC = () => {
           currentUser?.role === 'admin' ? (
             <AdminAffiliateView />
           ) : (
-            <div className="min-h-[50vh] flex items-center justify-center p-6 text-center">
-              <div className="p-8 rounded-2xl border border-slate-200 bg-white max-w-sm space-y-3 shadow-sm">
-                <div className="flex justify-center"><Lock className="w-8 h-8 text-brand-600" /></div>
-                <h3 className="text-sm font-bold text-slate-800">
-                  {locale === 'fa' ? 'صفحه مورد نظر یافت نشد (۴۰۴)' : 'Page Not Found (404)'}
-                </h3>
-                <p className="text-xs text-slate-500">
-                  {locale === 'fa' ? 'آدرس واردشده در سامانه وجود ندارد.' : 'The requested page was not found.'}
-                </p>
-                <button
-                  onClick={() => navigateToTab('dashboard')}
-                  className="px-5 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-bold transition-all cursor-pointer"
-                >
-                  {locale === 'fa' ? 'بازگشت به داشبورد' : 'Back to Dashboard'}
-                </button>
-              </div>
-            </div>
+            <NotFoundPage
+              locale={locale === 'en' ? 'en' : 'fa'}
+              onBackToDashboard={() => navigateToTab('dashboard')}
+            />
           )
         )}
       </main>
@@ -724,7 +716,9 @@ export const App: React.FC = () => {
   return (
     <I18nProvider>
       <EnglishOverlay />
-      <AppContent />
+      <AppErrorBoundary locale="fa">
+        <AppContent />
+      </AppErrorBoundary>
     </I18nProvider>
   );
 };
