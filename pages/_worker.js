@@ -153,6 +153,16 @@ export default {
       request = new Request(shellUrl.toString(), request);
     }
 
+    // /dashboard is a client-routed SPA tab (see the route map in the app
+    // bundle) with no static file of its own, so without this it fell through
+    // to the Pages 404. Serve the SPA shell at "/" and let the client router
+    // render the dashboard tab, same approach as the /news/<slug> rewrite above.
+    if (/^\/dashboard\/?$/i.test(path)) {
+      const shellUrl = new URL(url.toString());
+      shellUrl.pathname = '/';
+      request = new Request(shellUrl.toString(), request);
+    }
+
     // Static assets passthrough
     const res = await env.ASSETS.fetch(request);
     const ct = res.headers.get('content-type') || '';
