@@ -10,7 +10,6 @@ import { ExchangeMarquee } from './components/shell/ExchangeMarquee';
 import { AuthModal } from './components/auth/AuthModal';
 import { SignalsDesk } from './components/signals/SignalsDesk';
 import { DashboardView } from './components/dashboard/DashboardView';
-import { NotFoundPage, OfflinePage, useOnlineStatus } from './components/status/StatusPages';
 import { IBOTSCinema } from './components/dashboard/IBOTSCinema';
 import { SettingsView } from './components/settings/SettingsView';
 import { PerformanceView } from './components/performance/PerformanceView';
@@ -33,7 +32,7 @@ import { PricingService } from './services/pricing';
 import { AffiliateService } from './services/affiliate';
 import { dispatchToast } from './services/toast';
 import { LogIn, LogOut, User, Headphones, Zap, ShieldCheck, Users, Lock } from './components/common/TailwindIcons';
-import { AppErrorBoundary, NotFoundPage, OfflinePage } from './components/status/StatusPages';
+import { AppErrorBoundary, NotFoundPage, OfflinePage, useOnlineStatus } from './components/status/StatusPages';
 
 export type AppTab =
   | 'dashboard'
@@ -74,9 +73,12 @@ const ROUTE_TO_TAB: Record<string, AppTab> = {
   '/ai': 'ai',
 };
 
+const KNOWN_PREFIXES = ['/admin', '/features/', '/news/'];
 
 const AppContent: React.FC = () => {
   const { locale, t } = useI18n();
+  const isOnline = useOnlineStatus();
+
   const getInitialTab = (): AppTab => {
     if (typeof window !== 'undefined') {
       const p = window.location.pathname.toLowerCase().replace(/\/+$/, '') || '/';
@@ -168,7 +170,6 @@ const AppContent: React.FC = () => {
       }
     } catch {}
 
-    setIsNotFound(false);
     setActiveTab(newTab);
   }, []);
 
@@ -244,7 +245,6 @@ const AppContent: React.FC = () => {
 
       // 3. Step backward through visited screens until reaching dashboard
       const stateTab = event.state?.tab as AppTab | undefined;
-      setIsNotFound(isUnknownPathname());
       if (stateTab) {
         setActiveTab(stateTab);
       } else if (window.location.pathname.toLowerCase().startsWith('/admin')) {
@@ -378,7 +378,7 @@ const AppContent: React.FC = () => {
     currentUser.subscription_status !== 'none'
   );
 
-  if (isOffline) {
+  if (!isOnline) {
     return <OfflinePage locale={locale === 'en' ? 'en' : 'fa'} />;
   }
 
@@ -410,13 +410,7 @@ const AppContent: React.FC = () => {
 
       {/* Main Container */}
       <main className="flex-1 mx-auto max-w-7xl w-full px-4 sm:px-6 py-4 space-y-6">
-        {isNotFound && (
-          <NotFoundPage
-            locale={locale === 'en' ? 'en' : 'fa'}
-            onGoHome={() => navigateToTab('dashboard')}
-          />
-        )}
-        {!isNotFound && activeTab === 'dashboard' && (
+        {activeTab === 'dashboard' && (
           <IBOTSCinema
             locale={locale === 'en' ? 'en' : 'fa'}
             onNavigateTab={(tab) => navigateToTab(tab as AppTab)}
@@ -515,7 +509,7 @@ const AppContent: React.FC = () => {
         </div>
 
         {/* Tab Navigation Views */}
-        {!isNotFound && activeTab === 'dashboard' && (
+        {activeTab === 'dashboard' && (
           <DashboardView
             isLoggedIn={Boolean(currentUser)}
             isSubscribed={isSubscribed}
@@ -687,8 +681,6 @@ const AppContent: React.FC = () => {
         currentUser={currentUser}
         onOpenAuth={openAuth}
       />
-
-      {!isOnline && <OfflinePage locale={locale === 'en' ? 'en' : 'fa'} />}
 
       {/* Floating Bottom Dock (RGB Glass Anchors: Performance, Settings/Bot, Dashboard, Pricing, Menu) */}
       <BottomDock
