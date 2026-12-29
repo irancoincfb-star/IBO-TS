@@ -59,6 +59,10 @@ export const LandingScrollStory: React.FC<LandingScrollStoryProps> = ({ onFinish
   const [scene2Ref, scene2In] = useRevealOnScroll();
   const [scene3Ref, scene3In] = useRevealOnScroll();
 
+  // IBOTSCinema's own prop type is (tab: string) => void (it's reused across
+  // contexts that don't all know about AppTab); narrow here at the call site.
+  const handleCinemaNavigate = (tab: string) => onNavigateTab(tab as AppTab);
+
   return (
     <div
       dir={isFa ? 'rtl' : 'ltr'}
@@ -113,7 +117,7 @@ export const LandingScrollStory: React.FC<LandingScrollStoryProps> = ({ onFinish
             {isFa ? 'همین داشبورد، همین الان در دسترس شماست' : 'This dashboard is ready for you, right now'}
           </h2>
           <div className="w-full max-w-5xl">
-            {(scene3In || reducedMotion) && <IBOTSCinema locale={isFa ? 'fa' : 'en'} onNavigateTab={onNavigateTab} />}
+            {(scene3In || reducedMotion) && <IBOTSCinema locale={isFa ? 'fa' : 'en'} onNavigateTab={handleCinemaNavigate} />}
           </div>
           <button
             onClick={onFinish}
