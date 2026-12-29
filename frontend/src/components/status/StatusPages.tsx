@@ -52,7 +52,24 @@ const PrimaryButton: React.FC<{ onClick: () => void; children: React.ReactNode }
   </button>
 );
 
-type Locale = 'fa' | 'en';
+export type Locale = 'fa' | 'en';
+/** Alias kept for components/common/ErrorBoundary.tsx, which already expected this name. */
+export type StatusLocale = Locale;
+
+export const useOnlineStatus = (): boolean => {
+  const [online, setOnline] = useState(typeof navigator !== 'undefined' ? navigator.onLine : true);
+  useEffect(() => {
+    const on = () => setOnline(true);
+    const off = () => setOnline(false);
+    window.addEventListener('online', on);
+    window.addEventListener('offline', off);
+    return () => {
+      window.removeEventListener('online', on);
+      window.removeEventListener('offline', off);
+    };
+  }, []);
+  return online;
+};
 
 export const LoadingPage: React.FC<{ locale: Locale }> = ({ locale }) => (
   <PearlBackdrop>
@@ -89,18 +106,18 @@ export const ServerErrorPage: React.FC<{ locale: Locale; onRetry: () => void }> 
   </PearlBackdrop>
 );
 
+/**
+ * Alias kept for components/common/ErrorBoundary.tsx (pre-existing consumer in
+ * this codebase, written before this file was last repaired). Same visual as
+ * ServerErrorPage; `fullScreen` is accepted and ignored since PearlBackdrop is
+ * always full-screen already.
+ */
+export const ErrorPage: React.FC<{ locale: Locale; onRetry: () => void; fullScreen?: boolean }> = ({ locale, onRetry }) => (
+  <ServerErrorPage locale={locale} onRetry={onRetry} />
+);
+
 export const OfflinePage: React.FC<{ locale: Locale }> = ({ locale }) => {
-  const [online, setOnline] = useState(typeof navigator !== 'undefined' ? navigator.onLine : true);
-  useEffect(() => {
-    const on = () => setOnline(true);
-    const off = () => setOnline(false);
-    window.addEventListener('online', on);
-    window.addEventListener('offline', off);
-    return () => {
-      window.removeEventListener('online', on);
-      window.removeEventListener('offline', off);
-    };
-  }, []);
+  const online = useOnlineStatus();
   useEffect(() => {
     if (online) window.location.reload();
   }, [online]);

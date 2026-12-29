@@ -72,6 +72,31 @@ export const NewsView: React.FC<NewsViewProps> = () => {
   const [article, setArticle] = useState<NewsArticle | null>(null);
   const [error, setError] = useState(false);
 
+  // Inject real JSON-LD structured data for the currently viewed article so
+  // crawlers that execute JS (Googlebot does) see proper NewsArticle markup,
+  // matching what the server-rendered /news/{slug} fallback already provides.
+  useEffect(() => {
+    if (!article) return;
+    const title = isEn ? article.title_en : article.title_fa;
+    const body = isEn ? article.body_en : article.body_fa;
+    const script = document.createElement('script');
+    script.type = 'application/ld+json';
+    script.id = 'ibo-news-jsonld';
+    script.textContent = JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'NewsArticle',
+      headline: title,
+      description: body.slice(0, 200),
+      datePublished: article.published_at,
+      dateModified: article.published_at,
+      author: { '@type': 'Organization', name: 'IBO-TS Editorial Desk' },
+      publisher: { '@type': 'Organization', name: 'IBO-TS', url: 'https://ibo-ts.com' },
+      mainEntityOfPage: `https://${isEn ? 'ibo-ts.com' : 'ibo-ts.ir'}/news/${article.slug}`,
+    });
+    document.head.appendChild(script);
+    return () => { document.getElementById('ibo-news-jsonld')?.remove(); };
+  }, [article, isEn]);
+
   useEffect(() => {
     setError(false);
     if (slug) {
@@ -170,6 +195,28 @@ export const NewsView: React.FC<NewsViewProps> = () => {
             <p className={`text-xs text-slate-400 italic ${align}`}>
               {isEn ? 'This is market commentary, not financial advice.' : 'این صرفاً تحلیل خبری است، نه توصیه سرمایه‌گذاری.'}
             </p>
+
+            <div className={`rounded-2xl border border-brand-100 bg-gradient-to-br from-brand-50/60 to-purple-50/40 p-4 space-y-2 ${align}`}>
+              <p className="text-xs font-black text-slate-800">
+                {isEn
+                  ? 'Join the IBO-TS community for free live crypto signals and real-time pair updates:'
+                  : 'برای دریافت رایگان سیگنال‌های لحظه‌ای کریپتو و رصد زنده‌ی جفت‌ارزها، به کامیونیتی IBO-TS بپیوندید:'}
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <a href="https://t.me/IBOTradingSignalsBot" target="_blank" rel="noopener noreferrer"
+                   className="text-xs font-bold text-brand-700 underline underline-offset-2">
+                  {isEn ? 'IBO-TS Telegram Trading Bot' : 'ربات معامله‌گر تلگرامی IBO-TS'}
+                </a>
+                <span className="text-slate-300">·</span>
+                <a href={isEn ? 'https://ibo-ts.ir/news' : 'https://ibo-ts.com/news'} className="text-xs font-bold text-brand-700 underline underline-offset-2">
+                  {isEn ? 'Persian edition: IBO-TS.ir' : 'نسخه‌ی انگلیسی: IBO-TS.com'}
+                </a>
+                <span className="text-slate-300">·</span>
+                <a href={`${isEn ? 'https://ibo-ts.com' : 'https://ibo-ts.ir'}/affiliate`} className="text-xs font-bold text-brand-700 underline underline-offset-2">
+                  {isEn ? 'Affiliate & partnership program' : 'برنامه همکاری در فروش (افیلیت)'}
+                </a>
+              </div>
+            </div>
           </div>
 
           <div className="flex items-center justify-between flex-wrap gap-3 px-5 sm:px-7 py-4 border-t border-slate-100 bg-slate-50/50">

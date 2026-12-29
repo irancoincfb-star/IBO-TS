@@ -31,10 +31,6 @@ import { AuthService, UserMe } from './services/auth';
 import { PricingService } from './services/pricing';
 import { AffiliateService } from './services/affiliate';
 import { dispatchToast } from './services/toast';
-import { installServerErrorMonitor } from './services/serverErrorMonitor';
-import { LogIn, LogOut, User, Headphones, Zap, ShieldCheck, Users, Lock } from './components/common/TailwindIcons';
-import { AppErrorBoundary, NotFoundPage, OfflinePage, ServerErrorPage } from './components/status/StatusPages';
-
 export type AppTab =
   | 'dashboard'
   | 'signals'
@@ -76,20 +72,7 @@ const ROUTE_TO_TAB: Record<string, AppTab> = {
 
 const KNOWN_PREFIXES = ['/admin', '/features/', '/news/'];
 
-const useIsOffline = () => {
-  const [offline, setOffline] = useState(typeof navigator !== 'undefined' ? !navigator.onLine : false);
-  useEffect(() => {
-    const on = () => setOffline(false);
-    const off = () => setOffline(true);
-    window.addEventListener('online', on);
-    window.addEventListener('offline', off);
-    return () => {
-      window.removeEventListener('online', on);
-      window.removeEventListener('offline', off);
-    };
-  }, []);
-  return offline;
-};
+const LANDING_SEEN_KEY = 'ibo_landing_seen_apk';
 
 const useServerError = () => {
   const [hasServerError, setHasServerError] = useState(false);
@@ -109,9 +92,6 @@ const useServerError = () => {
 
 const AppContent: React.FC = () => {
   const { locale, t } = useI18n();
-  const isOffline = useIsOffline();
-  const [hasServerError, clearServerError] = useServerError();
-
   const getInitialTab = (): AppTab => {
     if (typeof window !== 'undefined') {
       const p = window.location.pathname.toLowerCase().replace(/\/+$/, '') || '/';
@@ -138,7 +118,25 @@ const AppContent: React.FC = () => {
     return 'dashboard';
   };
 
+  // Scroll-driven pearl-theme landing intro: shown on every fresh visit to the
+  // root route on web/PWA, but only once after first install on the native APK
+  // shell (persisted via localStorage, since the APK has no "fresh visit" concept).
+  const getInitialShowIntro = (): boolean => {
+    if (typeof window === 'undefined') return false;
+    try {
+      const path = window.location.pathname.toLowerCase().replace(/\/+$/, '') || '/';
+      if (path !== '/') return false;
+      if (PricingService.isAndroidApk()) {
+        return localStorage.getItem(LANDING_SEEN_KEY) !== '1';
+      }
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
   const [activeTab, setActiveTab] = useState<AppTab>(getInitialTab);
+  const [showIntro, setShowIntro] = useState<boolean>(getInitialShowIntro);
   const [isAuthOpen, setIsAuthOpen] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [currentUser, setCurrentUser] = useState<UserMe | null>(null);
@@ -204,6 +202,15 @@ const AppContent: React.FC = () => {
     } catch {}
 
     setActiveTab(newTab);
+  }, []);
+
+  const finishIntro = useCallback(() => {
+    setShowIntro(false);
+    try {
+      if (PricingService.isAndroidApk()) {
+        localStorage.setItem(LANDING_SEEN_KEY, '1');
+      }
+    } catch {}
   }, []);
 
   const openMenu = useCallback(() => {
@@ -411,7 +418,7 @@ const AppContent: React.FC = () => {
     currentUser.subscription_status !== 'none'
   );
 
-  if (isOffline) {
+  if (!isOnline) {
     return <OfflinePage locale={locale === 'en' ? 'en' : 'fa'} />;
   }
 
@@ -432,6 +439,18 @@ const AppContent: React.FC = () => {
       <NotFoundPage
         locale={locale === 'en' ? 'en' : 'fa'}
         onBackToDashboard={() => navigateToTab('dashboard')}
+      />
+    );
+  }
+
+  if (showIntro && activeTab === 'dashboard') {
+    return (
+      <LandingScrollStory
+        onFinish={finishIntro}
+        onNavigateTab={(tab: AppTab) => {
+          finishIntro();
+          navigateToTab(tab);
+        }}
       />
     );
   }
@@ -552,6 +571,19 @@ const AppContent: React.FC = () => {
             )}
           </div>
         </div>
+
+        {activeTab === 'dashboard' && (
+          <button
+            onClick={() => navigateToTab('news')}
+            className="w-full flex items-center justify-between gap-3 rounded-2xl border border-brand-200/80 bg-gradient-to-r from-brand-50 via-white to-purple-50 p-4 shadow-sm hover:shadow-md transition-all text-start"
+          >
+            <span className="text-xs sm:text-sm font-black text-slate-800">
+              {locale === 'en'
+                ? '📰 News page updated — plus free live signals & real-time crypto pair trends. See what\'s new →'
+                : '📰 صفحه اخبار به‌روزرسانی شد — همراه با سیگنال رایگان و روند زنده‌ی جفت‌ارزهای کریپتو. ببینید چه خبر →'}
+            </span>
+          </button>
+        )}
 
         {/* Tab Navigation Views */}
         {activeTab === 'dashboard' && (
