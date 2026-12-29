@@ -550,6 +550,19 @@ const AppContent: React.FC = () => {
           </div>
         </div>
 
+        {activeTab === 'dashboard' && (
+          <button
+            onClick={() => navigateToTab('news')}
+            className="w-full flex items-center justify-between gap-3 rounded-2xl border border-brand-200/80 bg-gradient-to-r from-brand-50 via-white to-purple-50 p-4 shadow-sm hover:shadow-md transition-all text-start"
+          >
+            <span className="text-xs sm:text-sm font-black text-slate-800">
+              {locale === 'en'
+                ? '📰 News page updated — plus free live signals & real-time crypto pair trends. See what\'s new →'
+                : '📰 صفحه اخبار به‌روزرسانی شد — همراه با سیگنال رایگان و روند زنده‌ی جفت‌ارزهای کریپتو. ببینید چه خبر →'}
+            </span>
+          </button>
+        )}
+
         {/* Tab Navigation Views */}
         {activeTab === 'dashboard' && (
           <DashboardView

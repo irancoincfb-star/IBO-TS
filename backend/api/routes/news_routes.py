@@ -328,6 +328,19 @@ async def get_news_article_html(slug: str, request: Request, db: AsyncSession = 
 
       {promo}
 
+      <div style="margin-top:1.25rem;padding:1rem 1.25rem;border-radius:16px;background:var(--canvas-alt,#F3F4F6);border:1px solid var(--border-light,#E5E7EB);">
+        <p style="margin:0 0 .5rem;font-weight:800;font-size:.85rem;">
+          {'برای دریافت رایگان سیگنال‌های لحظه‌ای کریپتو و رصد زنده جفت‌ارزها، به کامیونیتی IBO-TS بپیوندید:' if is_fa else 'Join the IBO-TS community for free live crypto signals and real-time pair updates:'}
+        </p>
+        <p style="margin:0;font-size:.8rem;">
+          <a href="https://t.me/IBOTradingSignalsBot">{'ربات معامله‌گر تلگرامی IBO-TS' if is_fa else 'IBO-TS Telegram Trading Bot'}</a>
+          &nbsp;·&nbsp;
+          <a href="{_SITE_EN if is_fa else _SITE_FA}/news">{'نسخه انگلیسی: IBO-TS.com' if is_fa else 'Persian edition: IBO-TS.ir'}</a>
+          &nbsp;·&nbsp;
+          <a href="{(_SITE_FA if is_fa else _SITE_EN)}/affiliate">{'برنامه همکاری در فروش (افیلیت)' if is_fa else 'Affiliate & partnership program'}</a>
+        </p>
+      </div>
+
       <div style="margin-top:2.5rem;padding-top:1.5rem;border-top:1.5px solid var(--border-light);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;">
         <a href="/news" class="btn btn-outline" style="border-radius:12px;font-weight:800;padding:.5rem 1.25rem;font-size:.9rem;color:var(--brand-indigo);border-color:var(--brand-indigo);text-decoration:none;display:inline-flex;align-items:center;gap:.4rem;">
           <i class="bi {'bi-arrow-right' if is_fa else 'bi-arrow-left'}"></i> {'بازگشت به اخبار' if is_fa else 'Back to news'}
