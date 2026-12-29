@@ -31,10 +31,6 @@ import { AuthService, UserMe } from './services/auth';
 import { PricingService } from './services/pricing';
 import { AffiliateService } from './services/affiliate';
 import { dispatchToast } from './services/toast';
-import { LogIn, LogOut, User, Headphones, Zap, ShieldCheck, Users } from './components/common/TailwindIcons';
-import { AppErrorBoundary, NotFoundPage, OfflinePage, useOnlineStatus } from './components/status/StatusPages';
-import { LandingScrollStory } from './components/landing/LandingScrollStory';
-
 export type AppTab =
   | 'dashboard'
   | 'signals'
@@ -78,10 +74,24 @@ const KNOWN_PREFIXES = ['/admin', '/features/', '/news/'];
 
 const LANDING_SEEN_KEY = 'ibo_landing_seen_apk';
 
+const useServerError = () => {
+  const [hasServerError, setHasServerError] = useState(false);
+  useEffect(() => {
+    installServerErrorMonitor();
+    const onError = () => setHasServerError(true);
+    const onRecovered = () => setHasServerError(false);
+    window.addEventListener('ibots:server-error', onError);
+    window.addEventListener('ibots:server-recovered', onRecovered);
+    return () => {
+      window.removeEventListener('ibots:server-error', onError);
+      window.removeEventListener('ibots:server-recovered', onRecovered);
+    };
+  }, []);
+  return [hasServerError, () => setHasServerError(false)] as const;
+};
+
 const AppContent: React.FC = () => {
   const { locale, t } = useI18n();
-  const isOnline = useOnlineStatus();
-
   const getInitialTab = (): AppTab => {
     if (typeof window !== 'undefined') {
       const p = window.location.pathname.toLowerCase().replace(/\/+$/, '') || '/';
@@ -410,6 +420,18 @@ const AppContent: React.FC = () => {
 
   if (!isOnline) {
     return <OfflinePage locale={locale === 'en' ? 'en' : 'fa'} />;
+  }
+
+  if (hasServerError) {
+    return (
+      <ServerErrorPage
+        locale={locale === 'en' ? 'en' : 'fa'}
+        onRetry={() => {
+          clearServerError();
+          window.location.reload();
+        }}
+      />
+    );
   }
 
   if (activeTab === 'not-found') {
