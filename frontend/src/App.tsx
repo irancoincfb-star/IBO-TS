@@ -33,6 +33,7 @@ import { AffiliateService } from './services/affiliate';
 import { dispatchToast } from './services/toast';
 import { LogIn, LogOut, User, Headphones, Zap, ShieldCheck, Users, Lock } from './components/common/TailwindIcons';
 import { AppErrorBoundary, NotFoundPage, OfflinePage, useOnlineStatus } from './components/status/StatusPages';
+import { LandingScrollStory } from './components/landing/LandingScrollStory';
 
 export type AppTab =
   | 'dashboard'
@@ -75,6 +76,8 @@ const ROUTE_TO_TAB: Record<string, AppTab> = {
 
 const KNOWN_PREFIXES = ['/admin', '/features/', '/news/'];
 
+const LANDING_SEEN_KEY = 'ibo_landing_seen_apk';
+
 const AppContent: React.FC = () => {
   const { locale, t } = useI18n();
   const isOnline = useOnlineStatus();
@@ -105,7 +108,25 @@ const AppContent: React.FC = () => {
     return 'dashboard';
   };
 
+  // Scroll-driven pearl-theme landing intro: shown on every fresh visit to the
+  // root route on web/PWA, but only once after first install on the native APK
+  // shell (persisted via localStorage, since the APK has no "fresh visit" concept).
+  const getInitialShowIntro = (): boolean => {
+    if (typeof window === 'undefined') return false;
+    try {
+      const path = window.location.pathname.toLowerCase().replace(/\/+$/, '') || '/';
+      if (path !== '/') return false;
+      if (PricingService.isAndroidApk()) {
+        return localStorage.getItem(LANDING_SEEN_KEY) !== '1';
+      }
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
   const [activeTab, setActiveTab] = useState<AppTab>(getInitialTab);
+  const [showIntro, setShowIntro] = useState<boolean>(getInitialShowIntro);
   const [isAuthOpen, setIsAuthOpen] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [currentUser, setCurrentUser] = useState<UserMe | null>(null);
@@ -171,6 +192,15 @@ const AppContent: React.FC = () => {
     } catch {}
 
     setActiveTab(newTab);
+  }, []);
+
+  const finishIntro = useCallback(() => {
+    setShowIntro(false);
+    try {
+      if (PricingService.isAndroidApk()) {
+        localStorage.setItem(LANDING_SEEN_KEY, '1');
+      }
+    } catch {}
   }, []);
 
   const openMenu = useCallback(() => {
@@ -387,6 +417,18 @@ const AppContent: React.FC = () => {
       <NotFoundPage
         locale={locale === 'en' ? 'en' : 'fa'}
         onBackToDashboard={() => navigateToTab('dashboard')}
+      />
+    );
+  }
+
+  if (showIntro && activeTab === 'dashboard') {
+    return (
+      <LandingScrollStory
+        onFinish={finishIntro}
+        onNavigateTab={(tab) => {
+          finishIntro();
+          navigateToTab(tab);
+        }}
       />
     );
   }
