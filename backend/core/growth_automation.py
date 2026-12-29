@@ -1,5 +1,9 @@
 from __future__ import annotations
-"""Abandoned Checkout Recovery & Daily Super-Agent Growth/Ad-Window Telegram Reporter."""
+"""Abandoned Checkout Recovery & Daily Super-Agent Growth/Ad-Window Telegram Reporter.
+
+Also hosts the in-process crypto news pipeline (core.news_pipeline) so that it
+runs wherever the backend's background loops run, with no extra service.
+"""
 
 
 import asyncio
@@ -90,25 +94,39 @@ async def run_abandoned_checkout_recovery_once() -> int:
 
 async def send_daily_super_agent_growth_telegram() -> None:
     """Legacy daily growth telegram report disabled; replaced by Super-Agent system."""
-    logger.info("Legacy growth telegram report is disabled (replaced by Super-Agent system).") 
+    logger.info("Legacy growth telegram report is disabled (replaced by Super-Agent system).")
     return
 
 
 async def run_growth_automation_loop() -> None:
-    """Runs abandoned-checkout recovery every 30m and Super-Agent growth report daily at 10:00."""
+    """Runs abandoned-checkout recovery every 30m and Super-Agent growth report daily at 10:00.
+
+    Also starts the in-process news pipeline as a child task (cancelled with this loop).
+    """
     last_report_date: datetime.date | None = None
     target_hour = int(os.getenv("SUPER_AGENT_GROWTH_REPORT_HOUR", os.getenv("HERMES_GROWTH_REPORT_HOUR", "10")))
 
-    while True:
-        try:
-            await run_abandoned_checkout_recovery_once()
-            now = datetime.datetime.now()
-            if now.hour == target_hour and last_report_date != now.date():
-                last_report_date = now.date()
-                await send_daily_super_agent_growth_telegram()
-        except asyncio.CancelledError:
-            raise
-        except Exception as exc:
-            logger.warning("Growth automation loop error: %s", exc)
-        await asyncio.sleep(1800)
+    news_task: asyncio.Task | None = None
+    try:
+        from core.news_pipeline import run_news_pipeline_loop
 
+        news_task = asyncio.create_task(run_news_pipeline_loop())
+    except Exception as exc:
+        logger.warning("News pipeline could not start: %s", exc)
+
+    try:
+        while True:
+            try:
+                await run_abandoned_checkout_recovery_once()
+                now = datetime.datetime.now()
+                if now.hour == target_hour and last_report_date != now.date():
+                    last_report_date = now.date()
+                    await send_daily_super_agent_growth_telegram()
+            except asyncio.CancelledError:
+                raise
+            except Exception as exc:
+                logger.warning("Growth automation loop error: %s", exc)
+            await asyncio.sleep(1800)
+    finally:
+        if news_task is not None:
+            news_task.cancel()
