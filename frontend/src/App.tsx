@@ -31,7 +31,7 @@ import { AuthService, UserMe } from './services/auth';
 import { PricingService } from './services/pricing';
 import { AffiliateService } from './services/affiliate';
 import { dispatchToast } from './services/toast';
-import { LogIn, LogOut, User, Headphones, Zap, ShieldCheck, Users, Lock } from './components/common/TailwindIcons';
+import { LogIn, LogOut, User, Headphones, Zap, ShieldCheck, Users } from './components/common/TailwindIcons';
 import { AppErrorBoundary, NotFoundPage, OfflinePage, useOnlineStatus } from './components/status/StatusPages';
 import { LandingScrollStory } from './components/landing/LandingScrollStory';
 
@@ -425,7 +425,7 @@ const AppContent: React.FC = () => {
     return (
       <LandingScrollStory
         onFinish={finishIntro}
-        onNavigateTab={(tab) => {
+        onNavigateTab={(tab: AppTab) => {
           finishIntro();
           navigateToTab(tab);
         }}
