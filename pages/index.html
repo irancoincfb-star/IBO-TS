@@ -432,6 +432,7 @@
             <li><a href="/signals">سیگنال‌ها</a></li>
             <li><a href="/performance">کارنامه عملکرد</a></li>
             <li><a href="/pricing">گزینه‌های اشتراک</a></li>
+            <li><a href="/affiliate">همکاری در فروش</a></li>
             <li><a href="/faq">پرسش‌های متداول</a></li>
             <li><a href="/support">پشتیبانی</a></li>
             <li><a href="/download">دانلود</a></li>
@@ -466,9 +467,7 @@
         };
         var h1=root.querySelector('[data-seo="h1"]'); if(h1) h1.textContent=map.h1;
         var intro=root.querySelector('[data-seo="intro"]'); if(intro) intro.textContent=map.intro;
-        var nav=[
-          ['/', 'Home'],['/features','Features'],['/signals','Signals'],['/performance','Performance'],['/pricing','Subscription Options'],['/faq','FAQ'],['/support','Support'],['/download','Download'],['/about','About IBO-TS'],['/terms','Terms'],['/privacy','Privacy']
-        ];
+        var nav=[['/','Home'],['/features','Features'],['/signals','Signals'],['/performance','Performance'],['/pricing','Subscription Options'],['/affiliate','Affiliate'],['/faq','FAQ'],['/support','Support'],['/download','Download'],['/about','About IBO-TS'],['/terms','Terms'],['/privacy','Privacy']];
         var lis=root.querySelectorAll('nav ul li'); nav.forEach(function(n,i){ if(lis[i]){ var a=lis[i].querySelector('a'); if(a){a.textContent=n[1]; a.href=n[0];}} });
         var sections=root.querySelectorAll('section');
         var en=[
