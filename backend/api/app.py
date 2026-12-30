@@ -111,9 +111,24 @@ async def lifespan(app: FastAPI):
             import asyncio as _asyncio_api
             _asyncio_api.create_task(_asyncio_api.to_thread(reindex_project_knowledge, app))
         await init_rate_limiter()
+
+        # The in-process news pipeline is the one background job that is safe on
+        # an always-on `api` host (it only reads public RSS, writes news rows and
+        # posts to the news channel). Never on serverless (VERCEL=1), where a
+        # frozen process cannot run loops. Disable with NEWS_PIPELINE_ENABLED=0.
+        news_task_api = None
+        if not os.getenv("VERCEL") and os.getenv("NEWS_PIPELINE_ENABLED", "1").strip().lower() not in ("0", "false", "no", "off"):
+            try:
+                import asyncio as _asyncio_news
+                from core.news_pipeline import run_news_pipeline_loop
+                news_task_api = _asyncio_news.create_task(run_news_pipeline_loop())
+            except Exception as exc:  # noqa: BLE001
+                print(f"[news] could not start in api role: {exc}", flush=True)
         try:
             yield
         finally:
+            if news_task_api is not None:
+                news_task_api.cancel()
             await close_rate_limiter()
         return
 
