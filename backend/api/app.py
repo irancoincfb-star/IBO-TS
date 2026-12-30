@@ -73,6 +73,11 @@ except ModuleNotFoundError as exc:
         raise
     reindex_project_knowledge = None
 
+# Off by default: indexing on boot loads an embedding model that pushes a 1 GB
+# instance over its memory limit.
+if os.getenv("PROJECT_KNOWLEDGE_INDEX_ENABLED") != "1":
+    reindex_project_knowledge = None
+
 instrument_untraced_clients()
 
 BASE_DIR = Path(__file__).resolve().parent.parent
