@@ -25,7 +25,9 @@ Environment (all optional):
   NEWS_RSS_SOURCES                 "Name|https://feed,Name2|https://feed2"
   NEWS_TELEGRAM_ENABLED            default 1
   NEWS_TELEGRAM_CHAT_ID            default: the signals channel (TELEGRAM_CHANNEL_ID)
-  Gemini keys: GEMINI_API_KEYS (comma list), KEY_API_GEMINI, N_KEY_API_GEMINI (1..50)
+  Gemini keys: GEMINI_API_KEYS (comma list), GEMINI_API_KEY, GEMINI_API_KEY_2..50,
+               KEY_API_GEMINI, N_KEY_API_GEMINI (1..50). Names ending in
+               ``_UNVERIFIED`` are never used.
 """
 
 from __future__ import annotations
@@ -79,6 +81,12 @@ SYSTEM_PROMPT = (
 )
 
 
+def _log(msg: str, *args: Any) -> None:
+    """Visible in Railway logs even when the root logger is at WARNING."""
+    text = (msg % args) if args else msg
+    print(f"[news] {text}", flush=True)
+
+
 def _env_bool(name: str, default: bool) -> bool:
     raw = os.getenv(name)
     if raw is None or raw.strip() == "":
@@ -97,14 +105,17 @@ def _env_int(name: str, default: int) -> int:
 # Gemini keys
 # --------------------------------------------------------------------------- #
 def _gemini_env_keys() -> List[str]:
-    names = ["KEY_API_GEMINI", "GEMINI_API_KEY", "GOOGLE_API_KEY"] + [
-        f"{i}_KEY_API_GEMINI" for i in range(1, 51)
-    ]
+    names = (
+        ["KEY_API_GEMINI", "GEMINI_API_KEY", "GOOGLE_API_KEY"]
+        + [f"GEMINI_API_KEY_{i}" for i in range(2, 51)]
+        + [f"{i}_KEY_API_GEMINI" for i in range(1, 51)]
+    )
     keys: List[str] = []
     for name in names:
         value = os.getenv(name, "").strip()
         if len(value) >= 20 and value not in keys:
             keys.append(value)
+    # GEMINI_API_KEYS (comma list) is already handled by the key vault itself.
     return keys
 
 
@@ -124,6 +135,17 @@ def register_gemini_keys() -> int:
         if added:
             key_vault._save()
     return added
+
+
+def _vault_gemini_summary() -> str:
+    try:
+        from core.ai_switcher.key_vault import key_vault
+
+        keys = key_vault.get_all_keys_by_provider("gemini")
+        usable = sum(1 for k in keys if k.get("status") != "BURNED")
+        return f"{usable}/{len(keys)} usable"
+    except Exception:
+        return "unknown"
 
 
 # --------------------------------------------------------------------------- #
@@ -164,8 +186,8 @@ def _parse_date(raw: Optional[str]) -> datetime:
 
 
 def parse_feed(content: bytes, source_name: str) -> List[Dict[str, Any]]:
-    """Parse RSS 2.0 or Atom bytes into plain dicts. Refuses XML with DTD/entities."""
-    if len(content) > _MAX_FEED_BYTES or b"<!ENTITY" in content or b"<!DOCTYPE" in content[:400].upper().replace(b"DOCTYPE", b"DOCTYPE") and b"<!ENTITY" in content:
+    """Parse RSS 2.0 or Atom bytes into plain dicts. Refuses XML that declares entities."""
+    if len(content) > _MAX_FEED_BYTES or b"<!ENTITY" in content:
         return []
     try:
         root = ET.fromstring(content)
@@ -204,13 +226,13 @@ async def _fetch_all(client: httpx.AsyncClient) -> List[Dict[str, Any]]:
         try:
             resp = await client.get(url, headers={"User-Agent": _USER_AGENT, "Accept": "application/rss+xml, application/xml, text/xml"})
             if resp.status_code != 200:
-                logger.info("[news] %s -> HTTP %s", name, resp.status_code)
+                _log("%s -> HTTP %s", name, resp.status_code)
                 continue
             items = parse_feed(resp.content, name)
             items.sort(key=lambda i: i["published"], reverse=True)
             per_source.append(items)
         except Exception as exc:
-            logger.info("[news] %s fetch failed: %s", name, exc)
+            _log("%s fetch failed: %s", name, exc)
     # round-robin so one noisy source cannot dominate a run
     merged: List[Dict[str, Any]] = []
     depth = max((len(s) for s in per_source), default=0)
@@ -331,9 +353,12 @@ async def _generate(item: Dict[str, Any]) -> Optional[Dict[str, Any]]:
         timeout=75.0,
     )
     if not result.get("ok"):
-        logger.info("[news] generation failed: %s", "; ".join(result.get("errors", [])[:3]))
+        _log("generation failed: %s", "; ".join(result.get("errors", [])[:3]) or "no detail")
         return None
-    return _extract_json_object(result.get("text", ""))
+    parsed = _extract_json_object(result.get("text", ""))
+    if parsed is None:
+        _log("generation returned unparseable JSON (%s)", result.get("model"))
+    return parsed
 
 
 def validate_generated(data: Dict[str, Any]) -> Optional[Dict[str, str]]:
@@ -415,7 +440,7 @@ async def _tg_send(client: httpx.AsyncClient, token: str, chat_id: str, text: st
         try:
             data = (await client.post(url, json=payload)).json()
         except Exception as exc:
-            logger.info("[news] telegram error: %s", exc)
+            _log("telegram error: %s", type(exc).__name__)
             return False
         if data.get("ok"):
             return True
@@ -427,7 +452,7 @@ async def _tg_send(client: httpx.AsyncClient, token: str, chat_id: str, text: st
             payload.pop("parse_mode", None)
             payload["text"] = re.sub(r"<[^>]+>", "", text)
             continue
-        logger.info("[news] telegram failed: %s", str(data)[:160])
+        _log("telegram failed: %s %s", code, str(data.get("description", ""))[:120])
         return False
     return False
 
@@ -441,13 +466,13 @@ async def _publish_telegram(client: httpx.AsyncClient, messages: List[str]) -> N
         token = tgn.BOT_TOKEN or os.getenv("TOKEN_BOT_TELEGRAM", "").strip()
         chat_id = os.getenv("NEWS_TELEGRAM_CHAT_ID", "").strip() or tgn.channel_id()
         if not token or not chat_id:
-            logger.info("[news] telegram skipped (no bot token or channel id configured)")
+            _log("telegram skipped (no bot token or channel id configured)")
             return
         if not await tgn._control_plane_allows_signal_broadcast():
-            logger.info("[news] telegram skipped (outbound halted by control plane)")
+            _log("telegram skipped (outbound halted by control plane)")
             return
     except Exception as exc:
-        logger.info("[news] telegram setup failed: %s", exc)
+        _log("telegram setup failed: %s", type(exc).__name__)
         return
     for text in messages:
         await _tg_send(client, token, chat_id, text)
@@ -478,28 +503,34 @@ async def _store(item: Dict[str, Any], fields: Dict[str, str]) -> Optional[str]:
             await db.commit()
         except Exception as exc:
             await db.rollback()
-            logger.warning("[news] store failed: %s", str(exc)[:200])
+            _log("store failed: %s", str(exc)[:200])
             return None
     return slug
 
 
 async def run_news_pipeline_once() -> int:
     """One cycle. Returns how many articles were published."""
-    register_gemini_keys()
+    added = register_gemini_keys()
     max_items = max(1, _env_int("NEWS_MAX_ITEMS_PER_RUN", 2))
     max_age = timedelta(hours=max(1, _env_int("NEWS_MAX_AGE_HOURS", 12)))
     cutoff = datetime.now(timezone.utc) - max_age
     published = 0
 
     async with httpx.AsyncClient(timeout=20.0, follow_redirects=True) as client:
-        items = [i for i in await _fetch_all(client) if i["published"] >= cutoff]
+        fetched = await _fetch_all(client)
+        items = [i for i in fetched if i["published"] >= cutoff]
         if not items:
+            _log("cycle: %d fetched, 0 recent enough; gemini keys %s", len(fetched), _vault_gemini_summary())
             return 0
         links = [i["link"] for i in items]
         async with async_session() as db:
             rows = await db.execute(select(NewsArticle.source_url).where(NewsArticle.source_url.in_(links)))
             seen = {r[0] for r in rows.all()}
         fresh = [i for i in items if i["link"] not in seen and i["link"] not in _SKIPPED and _FAILED.get(i["link"], 0) < 3]
+        _log(
+            "cycle: %d fetched, %d recent, %d new; gemini keys %s (+%d registered)",
+            len(fetched), len(items), len(fresh), _vault_gemini_summary(), added,
+        )
 
         for item in fresh:
             if published >= max_items:
@@ -511,12 +542,13 @@ async def run_news_pipeline_once() -> int:
             fields = validate_generated(data) if data else None
             if not fields:
                 _FAILED[item["link"]] = _FAILED.get(item["link"], 0) + 1
+                _log("rejected output for %s", item["link"][:80])
                 continue
             slug = await _store(item, fields)
             if not slug:
                 continue
             published += 1
-            logger.info("[news] published %s (%s)", slug, item["source_name"])
+            _log("published %s (%s)", slug, item["source_name"])
             await _publish_telegram(client, build_telegram_messages(fields, slug, item["source_name"]))
             await asyncio.sleep(8)
 
@@ -529,16 +561,16 @@ async def run_news_pipeline_once() -> int:
 
 async def run_news_pipeline_loop() -> None:
     if not _env_bool("NEWS_PIPELINE_ENABLED", True):
-        logger.info("[news] pipeline disabled (NEWS_PIPELINE_ENABLED=0)")
+        _log("pipeline disabled (NEWS_PIPELINE_ENABLED=0)")
         return
     interval = max(900, _env_int("NEWS_PIPELINE_INTERVAL_SECONDS", 3600))
     await asyncio.sleep(max(0, _env_int("NEWS_PIPELINE_STARTUP_DELAY", 90)))
-    logger.info("[news] pipeline started (every %ss)", interval)
+    _log("pipeline started (every %ss)", interval)
     while True:
         try:
             await run_news_pipeline_once()
         except asyncio.CancelledError:
             raise
         except Exception as exc:
-            logger.warning("[news] cycle error: %s", exc)
+            _log("cycle error: %s: %s", type(exc).__name__, str(exc)[:200])
         await asyncio.sleep(interval)
