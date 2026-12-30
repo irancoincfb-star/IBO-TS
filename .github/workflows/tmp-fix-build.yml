@@ -1,0 +1,45 @@
+name: tmp-fix-build
+on:
+  push:
+    branches: [fix/frontend-build]
+    paths: ['.github/workflows/tmp-fix-build.yml']
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Patch sources
+        run: |
+          python3 - <<'PY'
+          def sub(path, old, new):
+              s = open(path, encoding='utf-8').read()
+              assert s.count(old) == 1, (path, old)
+              open(path, 'w', encoding='utf-8').write(s.replace(old, new))
+          app = 'frontend/src/App.tsx'
+          a = "import { dispatchToast } from './services/toast';\n"
+          sub(app, a, a +
+              "import { LogIn, LogOut, User, Headphones, Zap, ShieldCheck, Users } from './components/common/TailwindIcons';\n"
+              "import { AppErrorBoundary, NotFoundPage, OfflinePage, ServerErrorPage, useOnlineStatus } from './components/status/StatusPages';\n"
+              "import { LandingScrollStory } from './components/landing/LandingScrollStory';\n"
+              "import { installServerErrorMonitor } from './services/serverErrorMonitor';\n\n")
+          b = "  const { locale, t } = useI18n();\n  const getInitialTab"
+          sub(app, b, "  const { locale, t } = useI18n();\n  const isOnline = useOnlineStatus();\n  const [hasServerError, clearServerError] = useServerError();\n\n  const getInitialTab")
+          c = "console.log('[sync-dist] Complete"
+          sub('frontend/scripts/sync-dist.mjs', c,
+              "fs.cpSync(path.join(distDir, 'scenes'), path.join(rootDir, 'pages', 'scenes'), { recursive: true });\n" + c)
+          PY
+      - name: Verify build
+        working-directory: frontend
+        run: npm ci && npm run build
+      - name: Commit sources only
+        run: |
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git add frontend/src/App.tsx frontend/scripts/sync-dist.mjs
+          git commit -m "fix(frontend): restore removed imports and hooks; publish scenes to pages/"
+          git push
