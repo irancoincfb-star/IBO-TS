@@ -41,6 +41,9 @@ opentelemetry-instrumentation-aiohttp-client>=0.67b0
 opentelemetry-instrumentation-dbapi>=0.67b0
 opentelemetry-instrumentation-logging>=0.67b0
 opentelemetry-instrumentation-threading>=0.67b0
+opentelemetry-instrumentation-flask>=0.67b0
+opentelemetry-instrumentation-wsgi>=0.67b0
+opentelemetry-instrumentation-grpc>=0.67b0
 
 # SEO/GEO/AEO Supervisor — sentinelseo core engine dependencies
 playwright>=1.42.0

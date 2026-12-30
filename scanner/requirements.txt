@@ -4,3 +4,13 @@ urllib3>=2.0.0
 numpy>=1.24.0
 gunicorn>=21.2.0
 python-dotenv>=1.0.1
+
+# OpenTelemetry tracing for the Flask scanner
+opentelemetry-distro>=0.67b0
+opentelemetry-exporter-otlp>=1.46.0
+opentelemetry-instrumentation-flask>=0.67b0
+opentelemetry-instrumentation-wsgi>=0.67b0
+opentelemetry-instrumentation-requests>=0.67b0
+opentelemetry-instrumentation-urllib3>=0.67b0
+opentelemetry-instrumentation-urllib>=0.67b0
+opentelemetry-instrumentation-threading>=0.67b0
