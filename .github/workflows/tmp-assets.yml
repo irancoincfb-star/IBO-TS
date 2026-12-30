@@ -13,11 +13,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - run: pip install pillow==11.0.0
       - name: Convert images and wire the entry page
         run: |
           python3 - <<'PY'
-          import os, re, glob
+          import os, re
           from PIL import Image
           src = '_raw/mukup-en-fa/IBO-TS_'
           out = 'frontend/public/assets/entry'
