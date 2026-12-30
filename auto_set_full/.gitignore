@@ -1,3 +1,0 @@
-# Nothing below this folder's real secrets file is ever committed.
-.env
-*.local.env
