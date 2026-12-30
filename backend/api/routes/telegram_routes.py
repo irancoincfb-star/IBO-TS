@@ -560,10 +560,15 @@ async def _handle_admin_message(db: AsyncSession, msg: Dict[str, Any], text: str
         else:
             await _send(chat_id, "در منوی اصلی هستید.", _admin_navbar_markup())
         return True
+    # UI-state lookup is needed by every branch below, not just the agent
+    # commands, so a failure here must not be reported as "agent" trouble.
+    _ui = await _get_or_create_admin_ui_state(db, chat_id)
+
     # --- Super-agent management & conversation (replies, /chat mode, /ask, edits) ---
+    # Narrowed to just the agent_admin_bot call, and the real exception is
+    # shown (truncated) instead of one opaque line for every button press.
     try:
         from core import agent_admin_bot
-        _ui = await _get_or_create_admin_ui_state(db, chat_id)
         _reply_mid = (msg.get("reply_to_message") or {}).get("message_id")
         _res = await agent_admin_bot.handle_admin_text(db, clean_text, _reply_mid, str(_ui.mode or "menu"))
         if _res is not None:
@@ -573,7 +578,12 @@ async def _handle_admin_message(db: AsyncSession, msg: Dict[str, Any], text: str
                 return True
     except Exception as exc:  # noqa: BLE001
         _log(f"agent admin handler error: {type(exc).__name__}: {exc}")
-        await _send(chat_id, "⚠️ مدیریت ایجنت‌ها این بار خطا داد؛ دوباره امتحان کن یا /agents_help.", _admin_navbar_markup())
+        await _send(
+            chat_id,
+            "⚠️ مدیریت ایجنت‌ها این بار خطا داد.\n"
+            f"جزئیات فنی: <code>{_html.escape(f'{type(exc).__name__}: {exc}'[:300])}</code>\n"
+            "دوباره امتحان کن یا /agents_help.",
+            _admin_navbar_markup())
         return True
 
     if clean_text in ("🆕 New Session", "/newsession"):
@@ -613,7 +623,7 @@ async def _handle_admin_message(db: AsyncSession, msg: Dict[str, Any], text: str
         return True
 
     # history selection by number
-    st = await _get_or_create_admin_ui_state(db, chat_id)
+    st = _ui
     if st.mode == "history" and clean_text.isdigit():
         page_rows, p, _pages = await _list_ai_sessions(db, chat_id, st.history_page or 0)
         idx = int(clean_text) - 1
@@ -637,7 +647,24 @@ async def _handle_admin_message(db: AsyncSession, msg: Dict[str, Any], text: str
             return True
         await _append_ai_message(db, sess.id, "user", clean_text)
         history_msgs = await _load_ai_messages(db, sess.id, limit=20)
-        llm_messages = [{"role":"system","content":"You are IBO-TS admin assistant. Reply clearly and safely. Never reveal secrets/tokens/keys. If asked for trading/financial destructive action, refuse and suggest safe admin review."}]
+        system_prompt = "You are IBO-TS admin assistant. Reply clearly and safely. Never reveal secrets/tokens/keys. If asked for trading/financial destructive action, refuse and suggest safe admin review."
+        # RAG: ground answers in the project_knowledge collection the same
+        # auto-indexer keeps current on every deploy (core/project_knowledge_indexer.py).
+        # Best-effort only -- if ChromaDB/the collection is unavailable, the
+        # chat still works exactly as before, just without extra context.
+        try:
+            from core.vector_db import query as _vdb_query
+            _rag = _vdb_query(collection_name="project_knowledge", query_text=clean_text, n_results=5)
+            _rag_docs = (_rag.get("documents") or [[]])[0]
+            if _rag_docs:
+                _ctx = "\n\n".join(f"[{i+1}] {d}" for i, d in enumerate(_rag_docs))
+                system_prompt += (
+                    "\n\nRelevant up-to-date project context (docs + live routes), "
+                    "cite by number like [1] when you use it, ignore if irrelevant:\n" + _ctx
+                )
+        except Exception as exc:  # noqa: BLE001
+            _log(f"project_knowledge RAG lookup skipped: {type(exc).__name__}: {exc}")
+        llm_messages = [{"role": "system", "content": system_prompt}]
         for m in history_msgs:
             if m.role in ("user","assistant"):
                 llm_messages.append({"role": m.role, "content": m.content})
