@@ -101,5 +101,6 @@ if (fs.existsSync(manifestPath)) {
   }
 }
 
+fs.cpSync(path.join(distDir, 'scenes'), path.join(rootDir, 'pages', 'scenes'), { recursive: true });
 console.log('[sync-dist] Complete: All landing & distribution files 100% in sync.');
 
