@@ -1,0 +1,35 @@
+name: Import ibots mockups
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download mockup zip from public issue #3
+        run: curl -sfL -o /tmp/mukup.zip "https://github.com/user-attachments/files/36912309/mukup-en-fa.zip"
+
+      - name: Extract images into repo
+        run: |
+          mkdir -p /tmp/mk
+          unzip -o -q /tmp/mukup.zip -d /tmp/mk
+          DEST=logs/ibots-ramotale/assets/mockups
+          mkdir -p "$DEST"
+          find /tmp/mk -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' \) -exec cp {} "$DEST"/ \;
+          COUNT=$(ls "$DEST" | wc -l)
+          echo "Imported $COUNT images"
+          test "$COUNT" -gt 0
+
+      - name: Commit and push
+        run: |
+          git config user.name "ibots-import-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add -f logs/ibots-ramotale/assets/mockups
+          git commit -m "ramotale: import mockup images" || echo "nothing to commit"
+          git push
