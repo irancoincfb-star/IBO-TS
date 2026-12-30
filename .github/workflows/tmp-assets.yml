@@ -1,0 +1,22 @@
+name: tmp-assets
+on:
+  push:
+    branches: [feat/entry-mockups]
+    paths: ['.github/workflows/tmp-assets.yml']
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p _raw
+          curl -sSfL -o /tmp/m.zip https://github.com/user-attachments/files/36912309/mukup-en-fa.zip
+          curl -sSfL -o _raw/icon-512.png https://github.com/user-attachments/assets/d05c3693-bd19-4d15-a900-9edaa43ec8c2
+          unzip -q /tmp/m.zip -d _raw
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git add -f _raw
+          git commit -m "chore: unpack uploaded mockups"
+          git push
