@@ -1,0 +1,2 @@
+timestamp_utc,percent_complete,last_action,next_decision,blocking_issue
+2026-12-30T10:55:00Z,30,"Backend fully fixed and live (migrations/logo/status pages/live-stat cards); identified IBOTSCinema.tsx as the broken legacy image-stacking component root-caused to the earlier bad AI (Manus)","Rebuild IBOTSCinema using the Ramotale S1-S4 pipeline (remove-bg, layer-split, live animation) for all 18 matched fa/en mockups","None yet - starting S1 analysis phase"
