@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useI18n } from '../../i18n';
 import { LiveStatRow } from './LiveStatCard';
+import { EntryShowcase } from './EntryShowcase';
 import { IBOTSCinema } from '../dashboard/IBOTSCinema';
 import type { AppTab } from '../../App';
 
@@ -55,7 +56,6 @@ export const LandingScrollStory: React.FC<LandingScrollStoryProps> = ({ onFinish
   const { locale } = useI18n();
   const isFa = locale !== 'en';
   const reducedMotion = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const [scene1Ref, scene1In] = useRevealOnScroll();
   const [scene2Ref, scene2In] = useRevealOnScroll();
   const [scene3Ref, scene3In] = useRevealOnScroll();
 
@@ -72,31 +72,13 @@ export const LandingScrollStory: React.FC<LandingScrollStoryProps> = ({ onFinish
       <style>{`
         @keyframes pearlDrift { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
         @media (prefers-reduced-motion: no-preference) { .pearl-bg { animation: pearlDrift 24s ease-in-out infinite; } }
-        @keyframes logoAssemble { from { opacity: 0; transform: scale(0.6) rotate(-120deg); } to { opacity: 1; transform: scale(1) rotate(0deg); } }
         @keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
       `}</style>
 
       {/* Scene 1: brand */}
-      <div ref={scene1Ref} style={{ scrollSnapAlign: 'start' }}>
+      <div style={{ scrollSnapAlign: 'start' }}>
         <PearlPage>
-          <img
-            src="/assets/ibots_logo_transparent.png"
-            alt="IBOTS"
-            className="h-24 w-24 sm:h-28 sm:w-28 drop-shadow-md"
-            style={!reducedMotion && scene1In ? { animation: 'logoAssemble 900ms cubic-bezier(0.22,1,0.36,1) both' } : undefined}
-          />
-          <h1
-            className="mt-6 text-xl sm:text-3xl font-black text-slate-900 max-w-md"
-            style={!reducedMotion && scene1In ? { animation: 'fadeUp 700ms ease-out 300ms both' } : undefined}
-          >
-            {isFa ? 'معامله‌گری هوشمندتر. بازار را پیش از حرکتش ببینید.' : 'Trade smarter. See the market before it moves.'}
-          </h1>
-          <p
-            className="mt-2 text-xs sm:text-sm font-semibold text-slate-500"
-            style={!reducedMotion && scene1In ? { animation: 'fadeUp 700ms ease-out 450ms both' } : undefined}
-          >
-            {isFa ? 'برای ادامه اسکرول کنید' : 'Scroll to continue'}
-          </p>
+          <EntryShowcase isFa={isFa} onEnter={onFinish} />
         </PearlPage>
       </div>
 
