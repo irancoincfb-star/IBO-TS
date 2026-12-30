@@ -1,0 +1,17 @@
+{
+  "stage": "S1",
+  "status": "element inventory from visual review; pixel coordinates pending S2 (layer split) and measure",
+  "canvas": {"width": 1376, "height": 768},
+  "slides": [
+    {"id": "ibots-01", "en": "en/ibots-01.png", "fa": "fa/ibots-01.png", "topic": "evolution, 18", "elements": ["phone_mockup_with_app_ui", "ibots_logo", "big_number_18_circle", "title_text", "body_text"]},
+    {"id": "ibots-02", "en": "en/ibots-02.png", "fa": "fa/ibots-02.png", "topic": "borderless, 18 exchanges", "elements": ["phone_mockup", "magnifier_circle", "exchange_logos_row", "partner_logos_row", "title_text", "body_text"]},
+    {"id": "ibots-03", "en": "en/ibots-03.png", "fa": "fa/ibots-03.png", "topic": "instant scanning", "elements": ["phone_mockup", "magnifier_chart_circle", "audio_waveform_bar", "title_text", "body_text"]},
+    {"id": "ibots-04", "en": "en/ibots-04.png", "fa": "fa/ibots-04.png", "topic": "execution", "elements": ["phone_mockup", "execution_status_card", "title_text", "body_text"]},
+    {"id": "ibots-05", "en": "en/ibots-05.png", "fa": "fa/ibots-05.png", "topic": "mathematics vs emotion", "elements": ["phone_mockup", "donut_chart_circle", "stat_66.7_percent", "stat_plus11_percent", "bar_chart_small", "title_text", "body_text"]},
+    {"id": "ibots-06", "en": "en/ibots-06.png", "fa": "fa/ibots-06.png", "topic": "consistent growth", "elements": ["tablet_mockup_with_growth_chart", "magnifier_stat_circle", "title_text", "body_text"]},
+    {"id": "ibots-07", "en": "en/ibots-07.png", "fa": "fa/ibots-07.png", "topic": "conquering the peaks", "elements": ["phone_mockup", "stat_193.02_percent", "stat_856.09_USDT", "title_text", "body_text"]},
+    {"id": "ibots-08", "en": "en/ibots-08.png", "fa": "fa/ibots-08.png", "topic": "transparent proof", "elements": ["phone_mockup", "profit_ring_circle", "stat_115465494_and_41.77", "waveform_bar", "title_text", "body_text"]},
+    {"id": "ibots-09", "en": "en/ibots-09.png", "fa": "fa/ibots-09.png", "topic": "algorithmic discipline", "elements": ["phone_mockup", "profit_card_62564054_and_58.57", "donut_chart_circle", "title_text", "body_text"]}
+  ],
+  "notes": ["fa and en share identical layout per pair; only text and RTL/LTR alignment differ", "stat numbers are live-data candidates for LiveStatCard in the rebuild instead of baked-in pixels", "extras (fa-extra-quantum-security, fa-extra-subscriptions, fa-extra-closing-logo) are excluded from S1 by decision"]
+}
