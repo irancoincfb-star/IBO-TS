@@ -8,3 +8,4 @@ Disallow: /dashboard
 
 Sitemap: https://ibo-ts.com/sitemap.xml
 Sitemap: https://ibo-ts.ir/sitemap.ir.xml
+Sitemap: https://api.ibo-ts.ir/news-sitemap.xml

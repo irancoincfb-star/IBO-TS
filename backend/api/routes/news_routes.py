@@ -19,7 +19,7 @@ from datetime import datetime, timezone
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
-from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse, Response
 from pydantic import BaseModel, Field
 from sqlalchemy import select, desc
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -188,6 +188,35 @@ async def get_news_article_json(slug: str, db: AsyncSession = Depends(get_db)):
     }
 
 
+@public_router.get("-sitemap.xml", include_in_schema=False)
+async def get_news_sitemap(db: AsyncSession = Depends(get_db)):
+    """Dynamic sitemap listing every published article (both languages via
+    hreflang alternates), so each new article is discoverable by crawlers
+    immediately — not just the generic /news/ entry in the static sitemap."""
+    rows = (
+        await db.execute(select(NewsArticle).order_by(desc(NewsArticle.published_at)).limit(1000))
+    ).scalars().all()
+    urls = "".join(
+        f'''<url>
+    <loc>{_SITE_EN}/news/{r.slug}</loc>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="{_SITE_FA}/news/{r.slug}" />
+    <xhtml:link rel="alternate" hreflang="en" href="{_SITE_EN}/news/{r.slug}" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="{_SITE_EN}/news/{r.slug}" />
+    <lastmod>{(r.published_at or get_utc_now()).date().isoformat()}</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>'''
+        for r in rows
+    )
+    xml = (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
+        'xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
+        f"{urls}\n</urlset>"
+    )
+    return Response(content=xml, media_type="application/xml")
+
+
 def _lang_from_host(request: Request) -> str:
     host = (request.headers.get("host") or "").lower()
     return "fa" if host.endswith(".ir") or "ibo-ts.ir" in host else "en"
@@ -276,7 +305,7 @@ async def get_news_article_html(slug: str, request: Request, db: AsyncSession = 
     body{{opacity:1;transition:opacity .15s}}
   </style>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-  <title>{title} — IBO-TS News</title>
+  <title>{title} | IBO-TS News</title>
   <meta name="description" content="{(body[:150] + '...') if len(body) > 150 else body}">
   <meta name="keywords" content="{hashtags.replace('#', ' ')}">
   <link rel="canonical" href="{canonical}">
@@ -287,6 +316,15 @@ async def get_news_article_html(slug: str, request: Request, db: AsyncSession = 
   <meta property="og:title" content="{title}">
   <meta property="og:description" content="{(body[:150] + '...') if len(body) > 150 else body}">
   <meta property="og:url" content="{canonical}">
+  <meta property="og:image" content="{_SITE_EN}/assets/ibots_logo_transparent.png">
+  <meta property="og:site_name" content="IBO-TS">
+  <meta property="og:locale" content="{'fa_IR' if is_fa else 'en_US'}">
+  <meta property="article:published_time" content="{published_iso}">
+  <meta property="article:section" content="{'اخبار بازار' if is_fa else 'Crypto Market News'}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{title}">
+  <meta name="twitter:description" content="{(body[:150] + '...') if len(body) > 150 else body}">
+  <meta name="twitter:image" content="{_SITE_EN}/assets/ibots_logo_transparent.png">
   <link rel="icon" type="image/png" href="/static/assets/icons/favicon.png">
   <link rel="stylesheet" href="/static/vendor/bootstrap-icons/bootstrap-icons.min.css">
   <link rel="stylesheet" href="/static/css/fonts.css?v=20261103completev4">
@@ -298,10 +336,25 @@ async def get_news_article_html(slug: str, request: Request, db: AsyncSession = 
     "@type": "NewsArticle",
     "headline": "{title}",
     "description": "{(body[:200] + '...') if len(body) > 200 else body}",
+    "keywords": "{hashtags.replace('#', ' ').strip()}",
     "datePublished": "{published_iso}",
     "dateModified": "{published_iso}",
-    "author": {{"@type": "Organization", "name": "IBO-TS Editorial Desk"}},
-    "publisher": {{"@type": "Organization", "name": "IBO-TS", "url": "{_SITE_EN}", "logo": {{"@type": "ImageObject", "url": "{_SITE_EN}/logo.png"}}}}
+    "inLanguage": "{'fa' if is_fa else 'en'}",
+    "mainEntityOfPage": {{"@type": "WebPage", "@id": "{canonical}"}},
+    "image": "{_SITE_EN}/assets/ibots_logo_transparent.png",
+    "author": {{"@type": "Organization", "name": "IBO-TS Editorial Desk", "url": "{_SITE_EN}"}},
+    "publisher": {{"@type": "Organization", "name": "IBO-TS", "url": "{_SITE_EN}", "logo": {{"@type": "ImageObject", "url": "{_SITE_EN}/assets/ibots_logo_transparent.png"}}}}
+  }}
+  </script>
+  <script type="application/ld+json">
+  {{
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {{"@type": "ListItem", "position": 1, "name": "IBO-TS", "item": "{_SITE_EN if not is_fa else _SITE_FA}"}},
+      {{"@type": "ListItem", "position": 2, "name": "{'اخبار' if is_fa else 'News'}", "item": "{(_SITE_FA if is_fa else _SITE_EN)}/news"}},
+      {{"@type": "ListItem", "position": 3, "name": "{title}", "item": "{canonical}"}}
+    ]
   }}
   </script>
 </head>
@@ -398,6 +451,27 @@ async def get_news_list_html(request: Request, db: AsyncSession = Depends(get_db
   <link rel="canonical" href="{site}/news">
   <link rel="alternate" hreflang="fa-IR" href="{_SITE_FA}/news">
   <link rel="alternate" hreflang="en" href="{_SITE_EN}/news">
+  <link rel="alternate" hreflang="x-default" href="{_SITE_EN}/news">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="{title}">
+  <meta property="og:description" content="{'آخرین اخبار و تحلیل‌های بازار کریپتو، به‌روزرسانی مداوم توسط IBO-TS' if is_fa else 'Latest crypto market news and analysis, continuously updated by IBO-TS'}">
+  <meta property="og:url" content="{site}/news">
+  <meta property="og:image" content="{_SITE_EN}/assets/ibots_logo_transparent.png">
+  <meta property="og:site_name" content="IBO-TS">
+  <meta property="og:locale" content="{'fa_IR' if is_fa else 'en_US'}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{title}">
+  <meta name="twitter:image" content="{_SITE_EN}/assets/ibots_logo_transparent.png">
+  <script type="application/ld+json">
+  {{
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "name": "{title}",
+    "url": "{site}/news",
+    "isPartOf": {{"@type": "WebSite", "name": "IBO-TS", "url": "{_SITE_EN}"}},
+    "inLanguage": "{'fa' if is_fa else 'en'}"
+  }}
+  </script>
   <link rel="icon" type="image/png" href="/static/assets/icons/favicon.png">
   <link rel="stylesheet" href="/static/vendor/bootstrap-icons/bootstrap-icons.min.css">
   <link rel="stylesheet" href="/static/css/fonts.css?v=20261103completev4">
