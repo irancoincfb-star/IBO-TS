@@ -31,6 +31,11 @@ import { AuthService, UserMe } from './services/auth';
 import { PricingService } from './services/pricing';
 import { AffiliateService } from './services/affiliate';
 import { dispatchToast } from './services/toast';
+import { LogIn, LogOut, User, Headphones, Zap, ShieldCheck, Users } from './components/common/TailwindIcons';
+import { AppErrorBoundary, NotFoundPage, OfflinePage, ServerErrorPage, useOnlineStatus } from './components/status/StatusPages';
+import { LandingScrollStory } from './components/landing/LandingScrollStory';
+import { installServerErrorMonitor } from './services/serverErrorMonitor';
+
 export type AppTab =
   | 'dashboard'
   | 'signals'
@@ -92,6 +97,9 @@ const useServerError = () => {
 
 const AppContent: React.FC = () => {
   const { locale, t } = useI18n();
+  const isOnline = useOnlineStatus();
+  const [hasServerError, clearServerError] = useServerError();
+
   const getInitialTab = (): AppTab => {
     if (typeof window !== 'undefined') {
       const p = window.location.pathname.toLowerCase().replace(/\/+$/, '') || '/';
