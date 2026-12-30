@@ -1,35 +1,36 @@
-# Mockup asset manifest (ibots-ramotale)
+# IBOTS mockup asset manifest (ibots-ramotale)
 
-Source: /mnt/user-data/uploads/mukup-en-fa.zip (31 files, 1376x768 PNG for slides, 538-1075px JPEG for extras)
-Preserved on disk in the working container at /home/claude/mukup/{en,fa,extra}. Binary PNGs cannot be committed through the GitHub MCP tools (they only accept text content), so the images themselves are NOT in this repo yet.
+Source archive: mukup-en-fa.zip (31 files). Unzipped copy kept at /home/claude/mukup (working container only).
 
-## en (9) - source: IBO-TS_Global_Slide_1..9.png (English, LTR)
-- en-01 = Global_Slide_1 (Evolution 18 cover)
-- en-02 = Global_Slide_2 (Borderless architecture, 18 exchanges)
-- en-03 = Global_Slide_3 (Instant scanning)
-- en-04 = Global_Slide_4 (Execution in less than a heartbeat)
-- en-05 = Global_Slide_5 (Mathematics vs emotion)
-- en-06 = Global_Slide_6 (Consistent growth path)
-- en-07 = Global_Slide_7 (Conquering the peaks of volatility)
-- en-08 = Global_Slide_8 (Transparent proof)
-- en-09 = Global_Slide_9 (Algorithmic discipline)
+Scope for this pipeline: 9 English + 9 Persian = 18 slides. Other files are listed below for reference only.
 
-## fa (9) - source: Algorithmic_Trading_Platform files (Persian, RTL), paired by matching content with en
-- fa-01 = (2)_-_Slide_1 (cover, phone with logo) - pairing with en-01 is weak, verify
-- fa-02 = Slide_2 (معماری بدون مرز، ۱۸ صرافی) <-> en-02
-- fa-03 = Slide_9 (اسکن بلادرنگ) <-> en-03
-- fa-04 = Slide_5 (اجرای بلادرنگ) <-> en-04
-- fa-05 = Slide_3 (ریاضیات در برابر هیجان) <-> en-05
-- fa-06 = Slide_4 (مسیر پیوسته رشد) <-> en-06
-- fa-07 = Slide_10 (تسخیر قله‌ها) <-> en-07
-- fa-08 = Slide_6 (مستندات شفاف) <-> en-08
-- fa-09 = Slide_7 (انضباط الگوریتمی) <-> en-09
+## Naming convention (both sets identical)
+- en/ibots-01.png .. ibots-09.png  (English, LTR)
+- fa/ibots-01.png .. ibots-09.png  (Persian, RTL)
+- Pair = same number. Pairing was verified visually (layout, phone, chart, title position), not by original file number.
 
-## extra (not part of the 9+9 set)
-- fa-extra-slide8, fa-extra-slide11, fa-extra-slide12 (Persian slides without an English counterpart in this set)
-- Internet_20261208_125544_{2..11}.jpeg (10 JPEG screenshots/reference images, not slides)
+## Pairs (visually verified)
+| # | English (source) | Persian (source) | Topic |
+|---|---|---|---|
+| 01 | IBO-TS_Global_Slide_1 | Algorithmic (2)_-_Slide_1 | Evolution, 18 |
+| 02 | IBO-TS_Global_Slide_2 | Algorithmic_-_Slide_2 | Borderless, 18 exchanges |
+| 03 | IBO-TS_Global_Slide_3 | Algorithmic_-_Slide_9 | Instant scanning |
+| 04 | IBO-TS_Global_Slide_4 | Algorithmic_-_Slide_5 | Execution |
+| 05 | IBO-TS_Global_Slide_5 | Algorithmic_-_Slide_3 | Mathematics vs emotion |
+| 06 | IBO-TS_Global_Slide_6 | Algorithmic_-_Slide_4 | Consistent growth, risk control |
+| 07 | IBO-TS_Global_Slide_7 | Algorithmic_-_Slide_8 | Conquering the peaks |
+| 08 | IBO-TS_Global_Slide_8 | Algorithmic_-_Slide_6 | Transparent proof |
+| 09 | IBO-TS_Global_Slide_9 | Algorithmic_-_Slide_7 | Algorithmic discipline |
+
+## Extras (not in the 18; no English pair)
+- fa-extra-quantum-security (Algorithmic_-_Slide_10)
+- fa-extra-subscriptions (Algorithmic_-_Slide_11)
+- fa-extra-closing-logo (Algorithmic_-_Slide_12)
+- Internet_20261208_125544_{2..11}.jpeg (10 JPEG reference images, not slides)
+
+## Storage status
+- Image binaries are NOT in this repo. The GitHub MCP tools accept text only, so PNG/JPEG cannot be committed from here.
+- The unzipped copies exist only in the working container. Canva is the other place where these files were registered.
 
 ## Open items
-- Confirm fa-01 vs en-01 pairing with the user.
-- Confirm whether Persian extras 8/11/12 should be dropped or kept.
-- Canva design IDs for these files were not found by title search (see progress.csv).
+- Confirm whether the three fa extras should be dropped or kept.
