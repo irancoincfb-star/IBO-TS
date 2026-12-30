@@ -6,17 +6,82 @@ on:
 permissions:
   contents: write
 jobs:
-  unpack:
+  entry:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: |
-          mkdir -p _raw
-          curl -sSfL -o /tmp/m.zip https://github.com/user-attachments/files/36912309/mukup-en-fa.zip
-          curl -sSfL -o _raw/icon-512.png https://github.com/user-attachments/assets/d05c3693-bd19-4d15-a900-9edaa43ec8c2
-          unzip -q /tmp/m.zip -d _raw
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: pip install pillow==11.0.0
+      - name: Convert images and wire the entry page
+        run: |
+          python3 - <<'PY'
+          import os, re, glob
+          from PIL import Image
+          src = '_raw/mukup-en-fa/IBO-TS_'
+          out = 'frontend/public/assets/entry'
+          os.makedirs(out, exist_ok=True)
+          fa = [src + 'Algorithmic_Trading_Platform_(2)_-_Slide_1.png'] + [src + f'Algorithmic_Trading_Platform_-_Slide_{i}.png' for i in range(2, 13)]
+          en = [src + f'Global_Slide_{i}.png' for i in range(1, 10)]
+          for lang, files in (('fa', fa), ('en', en)):
+              for n, f in enumerate(files, 1):
+                  Image.open(f).convert('RGB').save(f'{out}/{lang}-{n}.webp', quality=86, method=6)
+
+          open('frontend/src/components/landing/EntryShowcase.tsx', 'w', encoding='utf-8').write('''import React from 'react';
+
+          export const EntryShowcase: React.FC<{ isFa: boolean; onEnter: () => void }> = ({ isFa, onEnter }) => {
+            const lang = isFa ? 'fa' : 'en';
+            const count = isFa ? 12 : 9;
+            return (
+              <>
+                <img src="/assets/ibots_logo_transparent.png" alt="IBO-TS" className="h-20 w-20" />
+                <h1 className="mt-4 max-w-xl text-xl sm:text-3xl font-bold leading-relaxed text-slate-900">
+                  {isFa ? 'معامله‌گری هوشمندتر. بازار را پیش از حرکتش ببینید.' : 'Trade smarter. See the market before it moves.'}
+                </h1>
+                <button type="button" onClick={onEnter} className="mt-5 rounded-2xl bg-slate-900 px-8 py-3 text-sm font-bold text-white shadow-lg">
+                  {isFa ? 'ورود به داشبورد' : 'Enter dashboard'}
+                </button>
+                <div className="mt-8 flex w-[calc(100%+2rem)] max-w-5xl flex-col gap-4 sm:w-full sm:gap-10">
+                  {Array.from({ length: count }, (_, i) => (
+                    <img
+                      key={i}
+                      src={`/dist/assets/entry/${lang}-${i + 1}.webp`}
+                      alt={`IBO-TS ${i + 1}`}
+                      width={1376}
+                      height={768}
+                      loading={i < 2 ? 'eager' : 'lazy'}
+                      className="h-auto w-full rounded-xl sm:rounded-3xl shadow-xl shadow-slate-300/40"
+                    />
+                  ))}
+                </div>
+              </>
+            );
+          };
+          ''')
+
+          p = 'frontend/src/components/landing/LandingScrollStory.tsx'
+          s = open(p, encoding='utf-8').read()
+          a = s.index('        <PearlPage>\n          <img')
+          b = s.index('        </PearlPage>', a)
+          s = s[:a] + '        <PearlPage>\n          <EntryShowcase isFa={isFa} onEnter={onFinish} />\n' + s[b:]
+          imp = "import { LiveStatRow } from './LiveStatCard';\n"
+          s = s.replace(imp, imp + "import { EntryShowcase } from './EntryShowcase';\n")
+          s = s.replace("  const [scene1Ref, scene1In] = useRevealOnScroll();\n", "")
+          s = s.replace("      <div ref={scene1Ref} style", "      <div style")
+          s = re.sub(r"\n        @keyframes logoAssemble[^\n]*", "", s)
+          open(p, 'w', encoding='utf-8').write(s)
+          PY
+      - name: Verify build
+        working-directory: frontend
+        run: npm ci && npm run build
+      - name: Commit sources and images
+        run: |
+          git checkout -- backend pages
+          git clean -fdq backend pages
+          git rm -rq _raw
           git config user.name github-actions
           git config user.email github-actions@users.noreply.github.com
-          git add -f _raw
-          git commit -m "chore: unpack uploaded mockups"
+          git add frontend/src/components/landing frontend/public/assets/entry
+          git commit -m "feat(entry): show the FA/EN mockups on the entry page"
           git push
