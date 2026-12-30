@@ -25,6 +25,7 @@ import logging
 logger = logging.getLogger(__name__)
 
 from core.config import settings
+from core.tracing import instrument_untraced_clients
 from core.exceptions import ExchangeError
 from core.vault.database import init_db
 from core.vault.seed import seed_default_data
@@ -71,6 +72,8 @@ except ModuleNotFoundError as exc:
     if exc.name != "chromadb":
         raise
     reindex_project_knowledge = None
+
+instrument_untraced_clients()
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 STATIC_DIR = BASE_DIR / "static"
