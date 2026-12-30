@@ -1,36 +1,52 @@
-# STATUS_LATEST — IBOTS × Ramotale (2026-12-30 ~18:58 UTC)
+# STATUS_LATEST — IBOTS × Ramotale (به‌روز: 2026-12-30 ~19:20 UTC)
 
-> این فایل وضعیت واقعی‌تر از بخش «وضعیت» داخل HANDOFF.md است. اگر تناقضی بود، این فایل را معتبر بدان. بعد از این، HANDOFF.md و progress.csv را هم بخوان.
+> این فایل معتبرترین وضعیت است. قبل از هر کار: این فایل → `CANVA_IDS.md` → `progress.csv` → `HANDOFF.md` → `MASTER_PROMPT.md`. بخش «وضعیت» داخل HANDOFF.md قدیمی است.
 
-## ۱. درصد پیشرفت: ۴۰٪
+## ۱. درصد پیشرفت: ۴۱٪
 
-## ۲. آنچه روی ریپو هست (تأیید شده با خواندن مستقیم در این نشست)
-- `logs/ibots-ramotale/HANDOFF.md` — قوانین و مختصات EN-1..EN-9 (بخش «وضعیت» آن قدیمی است)
-- `logs/ibots-ramotale/MASTER_PROMPT.md` — نسخه ۲.۲، تصمیم قطعی «بدون 3D/WebGL»
-- `logs/ibots-ramotale/progress.csv` — تاریخچه؛ آخرین ردیف‌ها: 18:45Z (۴۰٪) و 18:56Z (ثبت این نشست)
-- `logs/ibots-ramotale/skill/SKILL.md` و `skill/ADAPTATION-IBOTS.md` — اسکیل Ramotale؛ قسمت‌های WebGL/3D کنار گذاشته شده‌اند (طبق ADAPTATION)
-- `logs/ibots-ramotale/skill/references/` — **خالی** است (فایل‌ها در ریپو نیستند)
-- `logs/ibots-ramotale/ramotale-main.zip` — باینری ۵۰KB، در این نشست باز نشد
-- `logs/ibots-ramotale/assets/MANIFEST.md`, `DRIVE_LINKS.md`, `DRIVE_LINKS.txt`, `atlas-s1.json`
-- `logs/ibots-ramotale/assets/mockups/` — **۳۱ فایل تصویری موجود است** (EN: `IBO-TS_Global_Slide_1..9.png`؛ FA: `IBO-TS_Algorithmic_Trading_Platform_-_Slide_2..12.png` و `(2)_-_Slide_1.png`؛ و ۱۰ فایل JPEG به نام `Internet_20261208_125544_{2..11}.jpeg`). کامیت مرجع: `de54d09`.
-- `logs/ibots-ramotale/build/` — **وجود ندارد**. `engine.html` و `ibots-01-en.html` در ریپو نیستند.
-- `marketing/store-screenshots/{en,fa,en-lowres-duplicate}/` — در main (از PR #5 که هنوز merge نشده، باید بررسی شود که اینجا هست یا نه)
+## ۲. ترتیب کار (تصمیم مالک)
+۱. EN، اسلاید ۱ تا ۹ به ترتیب، با لایه‌بندی و کارهای انجام‌شده
+۲. FA، فعلاً اولویت نیست
 
-## ۳. پوشه‌ی «mockups ENFA» (گفته‌ی مالک)
-در main، در `logs/ibots-ramotale/`، در `assets/`، در `marketing/`، و در شاخه‌ی `feat/entry-mockups` پیدا نشد. ساختار مشابهی که در MANIFEST توصیف شده (`en/ibots-01..09.png`, `fa/ibots-01..09.png`) در ریپو وجود ندارد. احتمال زیاد روی سیستم مالک یا در کانتینر قبلی است و باید پوش شود. تا آن زمان، منبع معتبر همان ۳۱ فایل `assets/mockups/` است.
+## ۳. فایل‌های منبع (`assets/mockups/`، ۱۹ فایل)
+- EN: `IBO-TS_Global_Slide_1..9.png`
+- FA: `IBO-TS_Algorithmic_Trading_Platform_(2)_-_Slide_1.png` و `IBO-TS_Algorithmic_Trading_Platform_-_Slide_2..9.png` (فعلاً کنار)
+- لوگو (نامطمئن): `Internet_20261208_125544_11.jpeg` — بنر با کاشی لوگو؛ آیکون مستقل پیدا نشد. مالک باید تأیید کند.
+- حذف‌شده‌ها (قابل بازیابی از کامیت `de54d09`): FA Slide 10 (امنیت کوانتومی)، 11 (پلن‌های اشتراک)، 12 (صفحه‌ی پایانی با لوگو)، و ۹ JPEG تکراری از EN.
 
-## ۴. موانع فعلی
-- شبکه‌ی کانتینر غیرفعال است: دانلود Drive و اجرای rembg/Playwright ممکن نیست.
-- GitHub web fetch به صفحات tree گیت‌هاب اجازه نمی‌دهد (ROBOTS)؛ باید از MCP GitHub استفاده شود.
-- Canva: S2 فقط برای ibots-01 شروع شده و لایه‌ها هنوز بازبینی نشده.
+## ۴. وضعیت EN در Canva
+- حساب Canva عوض شده است؛ طرح‌ها و asset_idهای حساب قبلی در حساب جدید در دسترس نیستند.
+- EN‑1، EN‑2، EN‑3 در حساب قبلی لایه‌بندی شدند (DAHfOiu2ScQ، DAHfO8FkZdM، DAHfO_-W0YQ)، ولی در حساب جدید هنوز وارد نشده‌اند. EN‑1 با متن OCR خراب است و باید از نو ساخته شود.
+- EN‑4، EN‑5، EN‑6، EN‑7 در حساب جدید: جداسازی پذیرفته شد (job‌ها در CANVA_IDS.md).
+- EN‑8: quota_exceeded؛ asset `MAHfO79xPJo` آماده است.
+- EN‑9: asset `MAHfOwEpTns` وارد شد؛ جداسازی نشده.
+- سهمیه‌ی Canva بعد از ۴ جداسازی تمام شد. برای ادامه، مالک باید اعتبار را شارژ کند یا حساب را تغییر دهد.
 
-## ۵. گام بعد (به ترتیب)
-1. تأیید وجود/نبود پوشه‌ی ENFA با مالک (یا پوش آن به ریپو).
-2. ساخت `logs/ibots-ramotale/build/` و کامیت `engine.html` و `ibots-01-en.html` (متن HTML، نه تصویر).
-3. ساخت لایه‌های PNG شفاف برای EN-2..EN-9 از `assets/mockups/IBO-TS_Global_Slide_N.png` (نیاز به شبکه یا ابزار خارج از این کانتینر).
-4. FA-01 با آینه‌سازی RTL.
-5. تست Playwright (۶ موقعیت اسکرول، خطا=۰، درخواست خارجی=۰) و ثبت در progress.csv.
+## ۵. موانع
+1. سهمیه‌ی Canva (EN‑8 و EN‑9 و بقیه‌ی جداسازی‌ها).
+2. خروجی PNG لایه‌ها فقط از Canva export می‌شود و در گیت‌هاب با ابزار فعلی نمی‌توان ذخیره کرد. مسیر ذخیره‌ی خروجی باید مشخص شود (مثلاً پوشه‌ی `layers/en/` با نام‌گذاری `ibots-NN-en-<layer>.png`).
+3. شبکه‌ی کانتینر غیرفعال است؛ rembg و Playwright اجرا نمی‌شوند.
+4. پوشه‌ی `build/` در ریپو وجود ندارد؛ `engine.html` و `ibots-01-en.html` باید ساخته و کامیت شوند.
+5. پوشه‌ی «mockups ENFA» که مالک گفته بود، در ریپو پیدا نشد. ساختار `en/` و `fa/` در `MANIFEST.md` توصیف شده، ولی واقعی نیست.
 
-## ۶. اصلاحات این نشست
-- ادعای قبلی «assets/mockups خالی است» **نادرست** بود؛ فایل‌ها موجودند.
-- ادعای قبلی «build/ در ریپو» — درست است؛ build/ وجود ندارد.
+## ۶. گام بعد (به ترتیب)
+1. مالک: اعتبار Canva را شارژ کند یا تأیید کند که از حساب فعلی ادامه دهیم.
+2. EN‑8 و EN‑9 را جداسازی کنیم.
+3. EN‑1 تا EN‑3 را در حساب جدید وارد و جداسازی کنیم؛ EN‑1 را از روی اسلاید با متن HTML بسازیم (OCR کنار گذاشته شود).
+4. خروجی لایه‌ها برای EN‑1..9 از Canva export و در `layers/en/` ثبت شود.
+5. ساخت `build/engine.html` و `build/ibots-01-en.html` و کامیت آن‌ها.
+6. تست Playwright (وقتی شبکه در دسترس باشد): ۶ موقعیت اسکرول، خطای JS=۰، درخواست خارجی=۰.
+7. بعد از EN کامل، FA (طبق دستور مالک).
+
+## ۷. اصلاحات تاریخچه
+- ادعای «assets/mockups خالی است» نادرست بود؛ فایل‌ها موجودند.
+- ادعای «قابلیت بازیابی» برای فایل‌های حذف‌شده فقط از طریق git history ممکن است، و ابزار فعلی باینری نمی‌نویسد.
+- کارهای قبلی در حساب Canva قبلی انجام شده بودند، ولی در حساب جدید در دسترس نیستند.
+
+## ۸. فایل‌های مرجع
+- `logs/ibots-ramotale/HANDOFF.md` — قوانین (بدون 3D، EN‑first، متن HTML نه OCR)، مختصات EN‑1..9
+- `logs/ibots-ramotale/MASTER_PROMPT.md` — نسخه ۲.۲
+- `logs/ibots-ramotale/CANVA_IDS.md` — شناسه‌های Canva و وضعیت هر اسلاید
+- `logs/ibots-ramotale/progress.csv` — تاریخچه‌ی اقدام‌ها
+- `logs/ibots-ramotale/assets/MANIFEST.md` — جزئیات منابع
+- `logs/ibots-ramotale/skill/SKILL.md` و `ADAPTATION-IBOTS.md` — اسکیل، با تغییرات 3D کنار گذاشته
