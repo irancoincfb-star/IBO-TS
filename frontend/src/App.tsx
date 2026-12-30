@@ -31,7 +31,9 @@ import { AuthService, UserMe } from './services/auth';
 import { PricingService } from './services/pricing';
 import { AffiliateService } from './services/affiliate';
 import { dispatchToast } from './services/toast';
-import { LogIn, LogOut, User, Headphones, Zap, ShieldCheck, Users, Lock } from './components/common/TailwindIcons';
+import { LogIn, LogOut, User, Headphones, Zap, ShieldCheck, Users } from './components/common/TailwindIcons';
+import { AppErrorBoundary, NotFoundPage, OfflinePage, useOnlineStatus } from './components/status/StatusPages';
+import { LandingScrollStory } from './components/landing/LandingScrollStory';
 
 export type AppTab =
   | 'dashboard'
@@ -50,7 +52,8 @@ export type AppTab =
   | 'terms'
   | 'privacy'
   | 'ai'
-  | 'admin-affiliate';
+  | 'admin-affiliate'
+  | 'not-found';
 
 const ROUTE_TO_TAB: Record<string, AppTab> = {
   '/dashboard': 'dashboard',
@@ -71,20 +74,22 @@ const ROUTE_TO_TAB: Record<string, AppTab> = {
   '/ai': 'ai',
 };
 
+const KNOWN_PREFIXES = ['/admin', '/features/', '/news/'];
+
+const LANDING_SEEN_KEY = 'ibo_landing_seen_apk';
+
 const AppContent: React.FC = () => {
   const { locale, t } = useI18n();
+  const isOnline = useOnlineStatus();
 
   const getInitialTab = (): AppTab => {
     if (typeof window !== 'undefined') {
       const p = window.location.pathname.toLowerCase().replace(/\/+$/, '') || '/';
-      if (p.startsWith('/admin')) {
-        return 'admin-affiliate';
-      }
-      if (p.startsWith('/features/')) {
-        return 'features';
-      }
-      if (p.startsWith('/news/')) {
-        return 'news';
+      if (p === '/') return 'dashboard';
+      if (KNOWN_PREFIXES.some((prefix) => p.startsWith(prefix))) {
+        if (p.startsWith('/admin')) return 'admin-affiliate';
+        if (p.startsWith('/features/')) return 'features';
+        if (p.startsWith('/news/')) return 'news';
       }
       if (ROUTE_TO_TAB[p]) {
         return ROUTE_TO_TAB[p];
@@ -97,11 +102,31 @@ const AppContent: React.FC = () => {
       if (sp.get('admin') === 'true') {
         return 'admin-affiliate';
       }
+      // Unknown path, no tab param, not a known prefix -> real 404
+      return 'not-found';
     }
     return 'dashboard';
   };
 
+  // Scroll-driven pearl-theme landing intro: shown on every fresh visit to the
+  // root route on web/PWA, but only once after first install on the native APK
+  // shell (persisted via localStorage, since the APK has no "fresh visit" concept).
+  const getInitialShowIntro = (): boolean => {
+    if (typeof window === 'undefined') return false;
+    try {
+      const path = window.location.pathname.toLowerCase().replace(/\/+$/, '') || '/';
+      if (path !== '/') return false;
+      if (PricingService.isAndroidApk()) {
+        return localStorage.getItem(LANDING_SEEN_KEY) !== '1';
+      }
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
   const [activeTab, setActiveTab] = useState<AppTab>(getInitialTab);
+  const [showIntro, setShowIntro] = useState<boolean>(getInitialShowIntro);
   const [isAuthOpen, setIsAuthOpen] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [currentUser, setCurrentUser] = useState<UserMe | null>(null);
@@ -167,6 +192,15 @@ const AppContent: React.FC = () => {
     } catch {}
 
     setActiveTab(newTab);
+  }, []);
+
+  const finishIntro = useCallback(() => {
+    setShowIntro(false);
+    try {
+      if (PricingService.isAndroidApk()) {
+        localStorage.setItem(LANDING_SEEN_KEY, '1');
+      }
+    } catch {}
   }, []);
 
   const openMenu = useCallback(() => {
@@ -374,6 +408,31 @@ const AppContent: React.FC = () => {
     currentUser.subscription_status !== 'none'
   );
 
+  if (!isOnline) {
+    return <OfflinePage locale={locale === 'en' ? 'en' : 'fa'} />;
+  }
+
+  if (activeTab === 'not-found') {
+    return (
+      <NotFoundPage
+        locale={locale === 'en' ? 'en' : 'fa'}
+        onBackToDashboard={() => navigateToTab('dashboard')}
+      />
+    );
+  }
+
+  if (showIntro && activeTab === 'dashboard') {
+    return (
+      <LandingScrollStory
+        onFinish={finishIntro}
+        onNavigateTab={(tab: AppTab) => {
+          finishIntro();
+          navigateToTab(tab);
+        }}
+      />
+    );
+  }
+
   return (
     <div className="min-h-screen bg-white text-slate-900 flex flex-col font-sans">
       {/* Elevated Floating RGB Glass Header */}
@@ -490,6 +549,19 @@ const AppContent: React.FC = () => {
             )}
           </div>
         </div>
+
+        {activeTab === 'dashboard' && (
+          <button
+            onClick={() => navigateToTab('news')}
+            className="w-full flex items-center justify-between gap-3 rounded-2xl border border-brand-200/80 bg-gradient-to-r from-brand-50 via-white to-purple-50 p-4 shadow-sm hover:shadow-md transition-all text-start"
+          >
+            <span className="text-xs sm:text-sm font-black text-slate-800">
+              {locale === 'en'
+                ? '📰 News page updated — plus free live signals & real-time crypto pair trends. See what\'s new →'
+                : '📰 صفحه اخبار به‌روزرسانی شد — همراه با سیگنال رایگان و روند زنده‌ی جفت‌ارزهای کریپتو. ببینید چه خبر →'}
+            </span>
+          </button>
+        )}
 
         {/* Tab Navigation Views */}
         {activeTab === 'dashboard' && (
@@ -637,23 +709,10 @@ const AppContent: React.FC = () => {
           currentUser?.role === 'admin' ? (
             <AdminAffiliateView />
           ) : (
-            <div className="min-h-[50vh] flex items-center justify-center p-6 text-center">
-              <div className="p-8 rounded-2xl border border-slate-200 bg-white max-w-sm space-y-3 shadow-sm">
-                <div className="flex justify-center"><Lock className="w-8 h-8 text-brand-600" /></div>
-                <h3 className="text-sm font-bold text-slate-800">
-                  {locale === 'fa' ? 'صفحه مورد نظر یافت نشد (۴۰۴)' : 'Page Not Found (404)'}
-                </h3>
-                <p className="text-xs text-slate-500">
-                  {locale === 'fa' ? 'آدرس واردشده در سامانه وجود ندارد.' : 'The requested page was not found.'}
-                </p>
-                <button
-                  onClick={() => navigateToTab('dashboard')}
-                  className="px-5 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-bold transition-all cursor-pointer"
-                >
-                  {locale === 'fa' ? 'بازگشت به داشبورد' : 'Back to Dashboard'}
-                </button>
-              </div>
-            </div>
+            <NotFoundPage
+              locale={locale === 'en' ? 'en' : 'fa'}
+              onBackToDashboard={() => navigateToTab('dashboard')}
+            />
           )
         )}
       </main>
@@ -704,7 +763,9 @@ export const App: React.FC = () => {
   return (
     <I18nProvider>
       <EnglishOverlay />
-      <AppContent />
+      <AppErrorBoundary locale="fa">
+        <AppContent />
+      </AppErrorBoundary>
     </I18nProvider>
   );
 };
