@@ -1,52 +1,38 @@
-# STATUS_LATEST — IBOTS × Ramotale (به‌روز: 2026-12-30 ~19:20 UTC)
+# STATUS_LATEST — IBOTS × Ramotale (به‌روز: 2026-12-31 ~08:10 UTC)
 
-> این فایل معتبرترین وضعیت است. قبل از هر کار: این فایل → `CANVA_IDS.md` → `progress.csv` → `HANDOFF.md` → `MASTER_PROMPT.md`. بخش «وضعیت» داخل HANDOFF.md قدیمی است.
+> معتبرترین وضعیت. ترتیب خواندن: این فایل → `MASTER_PROMPT.md` → `HANDOFF.md` → `progress.csv` → `build/README.md` → `skill/IBOTS-FLAT-LAYER-NOTE.md`.
 
-## ۱. درصد پیشرفت: ۴۱٪
+## ۱. درصد پیشرفت: ۶۲٪
 
-## ۲. ترتیب کار (تصمیم مالک)
-۱. EN، اسلاید ۱ تا ۹ به ترتیب، با لایه‌بندی و کارهای انجام‌شده
-۲. FA، فعلاً اولویت نیست
+## ۲. تصمیم‌های قطعی
+1. تخت و بدون 3D/WebGL (HANDOFF، قانون ۱).
+2. لایه‌ها با rembg محلی ساخته می‌شوند؛ Canva دیگر مسیر اصلی نیست (سهمیه‌ی حساب فعلی تمام شده).
+3. ترتیب: EN ۱ تا ۹ کامل، بعد FA.
+4. هر اقدام، داده، تصویر، HTML و اسکریپت: هم در `progress.csv` ثبت شود، هم متن/اسکریپت در ریپو کامیت شود.
 
-## ۳. فایل‌های منبع (`assets/mockups/`، ۱۹ فایل)
-- EN: `IBO-TS_Global_Slide_1..9.png`
-- FA: `IBO-TS_Algorithmic_Trading_Platform_(2)_-_Slide_1.png` و `IBO-TS_Algorithmic_Trading_Platform_-_Slide_2..9.png` (فعلاً کنار)
-- لوگو (نامطمئن): `Internet_20261208_125544_11.jpeg` — بنر با کاشی لوگو؛ آیکون مستقل پیدا نشد. مالک باید تأیید کند.
-- حذف‌شده‌ها (قابل بازیابی از کامیت `de54d09`): FA Slide 10 (امنیت کوانتومی)، 11 (پلن‌های اشتراک)، 12 (صفحه‌ی پایانی با لوگو)، و ۹ JPEG تکراری از EN.
+## ۳. وضعیت EN
+- EN-01: **ساخته شد و تست شد.** خروجی `/mnt/user-data/outputs/ibots-01-en.html`. بازتولید در `build/README.md`. لایه‌ها: phone `[190,75,495,690]`، bubble18 `[556,152,205,200]`، logo `[1185,30,130,125]`.
+- EN-02 تا EN-09: هنوز ساخته نشده‌اند. مختصات هر کدام در `HANDOFF.md`.
+- تکراری‌های Canva (طرح‌های `ibots-01..07-en-layers`) هنوز حذف نشده‌اند؛ دیگر مسیر اصلی نیستند.
 
-## ۴. وضعیت EN در Canva
-- حساب Canva عوض شده است؛ طرح‌ها و asset_idهای حساب قبلی در حساب جدید در دسترس نیستند.
-- EN‑1، EN‑2، EN‑3 در حساب قبلی لایه‌بندی شدند (DAHfOiu2ScQ، DAHfO8FkZdM، DAHfO_-W0YQ)، ولی در حساب جدید هنوز وارد نشده‌اند. EN‑1 با متن OCR خراب است و باید از نو ساخته شود.
-- EN‑4، EN‑5، EN‑6، EN‑7 در حساب جدید: جداسازی پذیرفته شد (job‌ها در CANVA_IDS.md).
-- EN‑8: quota_exceeded؛ asset `MAHfO79xPJo` آماده است.
-- EN‑9: asset `MAHfOwEpTns` وارد شد؛ جداسازی نشده.
-- سهمیه‌ی Canva بعد از ۴ جداسازی تمام شد. برای ادامه، مالک باید اعتبار را شارژ کند یا حساب را تغییر دهد.
+## ۴. وضعیت FA
+کاملاً دست‌نخورده. تا پایان EN شروع نشود.
 
 ## ۵. موانع
-1. سهمیه‌ی Canva (EN‑8 و EN‑9 و بقیه‌ی جداسازی‌ها).
-2. خروجی PNG لایه‌ها فقط از Canva export می‌شود و در گیت‌هاب با ابزار فعلی نمی‌توان ذخیره کرد. مسیر ذخیره‌ی خروجی باید مشخص شود (مثلاً پوشه‌ی `layers/en/` با نام‌گذاری `ibots-NN-en-<layer>.png`).
-3. شبکه‌ی کانتینر غیرفعال است؛ rembg و Playwright اجرا نمی‌شوند.
-4. پوشه‌ی `build/` در ریپو وجود ندارد؛ `engine.html` و `ibots-01-en.html` باید ساخته و کامیت شوند.
-5. پوشه‌ی «mockups ENFA» که مالک گفته بود، در ریپو پیدا نشد. ساختار `en/` و `fa/` در `MANIFEST.md` توصیف شده، ولی واقعی نیست.
+- Canva: سهمیه تمام شده (غیرفعال از نظر مسیر).
+- binary (PNG/WEBP) در GitHub ذخیره نمی‌شود؛ بازتولید از روی سورس عمومی انجام می‌شود.
+- لوگوی مستقل (آیکون) هنوز تأیید نشده؛ کاندید: `Internet_20261208_125544_11.jpeg`.
 
 ## ۶. گام بعد (به ترتیب)
-1. مالک: اعتبار Canva را شارژ کند یا تأیید کند که از حساب فعلی ادامه دهیم.
-2. EN‑8 و EN‑9 را جداسازی کنیم.
-3. EN‑1 تا EN‑3 را در حساب جدید وارد و جداسازی کنیم؛ EN‑1 را از روی اسلاید با متن HTML بسازیم (OCR کنار گذاشته شود).
-4. خروجی لایه‌ها برای EN‑1..9 از Canva export و در `layers/en/` ثبت شود.
-5. ساخت `build/engine.html` و `build/ibots-01-en.html` و کامیت آن‌ها.
-6. تست Playwright (وقتی شبکه در دسترس باشد): ۶ موقعیت اسکرول، خطای JS=۰، درخواست خارجی=۰.
-7. بعد از EN کامل، FA (طبق دستور مالک).
+1. EN-02 با `cut.py` و مختصات `HANDOFF.md`، سپس `build_en02.py` (الگو: build_en01.py).
+2. تست Playwright + contact sheet بصری.
+3. کامیت متن (`build/`) و ردیف `progress.csv`.
+4. تکرار تا EN-09.
+5. FA (RTL).
 
-## ۷. اصلاحات تاریخچه
-- ادعای «assets/mockups خالی است» نادرست بود؛ فایل‌ها موجودند.
-- ادعای «قابلیت بازیابی» برای فایل‌های حذف‌شده فقط از طریق git history ممکن است، و ابزار فعلی باینری نمی‌نویسد.
-- کارهای قبلی در حساب Canva قبلی انجام شده بودند، ولی در حساب جدید در دسترس نیستند.
-
-## ۸. فایل‌های مرجع
-- `logs/ibots-ramotale/HANDOFF.md` — قوانین (بدون 3D، EN‑first، متن HTML نه OCR)، مختصات EN‑1..9
-- `logs/ibots-ramotale/MASTER_PROMPT.md` — نسخه ۲.۲
-- `logs/ibots-ramotale/CANVA_IDS.md` — شناسه‌های Canva و وضعیت هر اسلاید
-- `logs/ibots-ramotale/progress.csv` — تاریخچه‌ی اقدام‌ها
-- `logs/ibots-ramotale/assets/MANIFEST.md` — جزئیات منابع
-- `logs/ibots-ramotale/skill/SKILL.md` و `ADAPTATION-IBOTS.md` — اسکیل، با تغییرات 3D کنار گذاشته
+## ۷. فایل‌های مرجع
+- `HANDOFF.md`: قوانین و مختصات EN
+- `MASTER_PROMPT.md` (v2.3)
+- `build/` (cut.py، build_en01.py، README.md)
+- `skill/IBOTS-FLAT-LAYER-NOTE.md`
+- `CANVA_IDS.md`، `progress.csv`، `assets/MANIFEST.md`
