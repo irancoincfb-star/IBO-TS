@@ -1,0 +1,12 @@
+# Layer inventory (binary files are NOT in the repo). Use these sha256 prefixes to verify files in /mnt/user-data/outputs or a local copy.
+# Slides built so far: ibots-01-en.html, ibots-02-en.html (both in /mnt/user-data/outputs at 2026-12-31 ~08:11 UTC).
+# Single-file deliverables: the two HTML files are standalone. Each includes its images inline as base64.
+# To store them in the repo: upload both HTML files manually to logs/ibots-ramotale/outputs/ (GitHub web upload). The MCP tools cannot store binary or ~100KB files.
+
+slide,file,sha256_prefix_16
+EN-01,layers/en/ibots-01-phone.webp,022b95d3d9be4286
+EN-01,layers/en/ibots-01-bubble18.webp,d302c2e43935b505
+EN-01,layers/en/ibots-01-logo.webp,12d18f275babcd26
+EN-02,layers/en/ibots-02-phone.webp,3c19d986d539ec16
+EN-02,layers/en/ibots-02-magnifier.webp,8be4b7f565e0f026
+EN-02,layers/en/ibots-02-exchanges.webp,9ceb8660d452a2ad
