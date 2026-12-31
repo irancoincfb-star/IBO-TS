@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en" dir="ltr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IBO-TS __TITLE__</title>
+<style>
+  html,body{margin:0;padding:0;background:#f6f7fa;color:#0f1f2e;font-family:__FONT__}
+  .scroll{height:__HEIGHT__vh;position:relative}
+  .sticky{position:sticky;top:0;height:100vh;overflow:hidden}
+  .stage{position:absolute;left:50%;top:50%;width:1376px;height:768px;transform-origin:50% 50%;
+    transform:translate(-50%,-50%) scale(var(--k,1));background:linear-gradient(135deg,#ffffff,#eef0f5);overflow:hidden}
+  .abs{position:absolute;will-change:transform,opacity;transform-origin:50% 50%}
+  .abs.t-h{font-weight:800;color:#0f1f2e;line-height:1.25;margin:0}
+  .abs.t-b{font-weight:500;color:#33465a;line-height:1.6;margin:0}
+  .abs img{display:block;width:100%;height:100%}
+  svg.draws{position:absolute;left:0;top:0;width:1376px;height:768px;overflow:visible;pointer-events:none}
+  .hint{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);font:600 14px system-ui,sans-serif;color:#33465a;opacity:.8;transition:opacity .4s}
+</style></head>
+<body>
+<div class="scroll" id="scroll">
+  <div class="sticky">
+    <div class="stage" id="stage">
+      <svg class="draws" id="draws" viewBox="0 0 1376 768" aria-hidden="true"></svg>
+    </div>
+  </div>
+</div>
+<div class="hint" id="hint">scroll</div>
+<script>
+(function(){
+  const ITEMS = __ITEMS__;
+  const DRAWS = __DRAWS__;
+  const scroll = document.getElementById('scroll');
+  const stage = document.getElementById('stage');
+  const svg = document.getElementById('draws');
+  const hint = document.getElementById('hint');
+  const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+  const seg=(p,a,b)=>{ if(b===a) return p>=b?1:0; return clamp((p-a)/(b-a)); };
+  const ease=t=>1-Math.pow(1-t,3);
+  const num=(v,d)=> (v===undefined||v===null)? d : v;
+
+  // ---- items ----
+  const nodes = ITEMS.map((it,i)=>{
+    const el=document.createElement('div');
+    el.className='abs' + (it.kind==='text' ? (it.cls==='h'?' t-h':' t-b') : '');
+    el.style.left=it.box[0]+'px';
+    el.style.top=it.box[1]+'px';
+    el.style.zIndex=num(it.z,1);
+    if(it.kind==='text'){
+      el.style.width=it.box[2]+'px';
+      el.style.fontSize=(it.size||24)+'px';
+      el.style.textAlign=it.align||'right';
+      el.style.direction=it.dir||'rtl';
+      el.innerHTML=it.html;
+    } else if(it.kind==='img'){
+      el.style.width=it.box[2]+'px';
+      el.style.height=it.box[3]+'px';
+      const im=document.createElement('img'); im.alt=''; im.src=it.src; el.appendChild(im);
+    } else if(it.kind==='html'){
+      el.style.width=it.box[2]+'px';
+      el.style.height=it.box[3]+'px';
+      el.innerHTML=it.html;
+    }
+    stage.appendChild(el);
+    return {el, spec:it};
+  });
+
+  // ---- draws (stroke animations) ----
+  const paths = DRAWS.map(d=>{
+    const p=document.createElementNS('http://www.w3.org/2000/svg','path');
+    p.setAttribute('d',d.d);
+    p.setAttribute('fill','none');
+    p.setAttribute('stroke',d.stroke||'#2e3b8f');
+    p.setAttribute('stroke-width',d.w||2);
+    p.setAttribute('stroke-linecap','round');
+    svg.appendChild(p);
+    const L=p.getTotalLength();
+    p.style.strokeDasharray=L; p.style.strokeDashoffset=L;
+    return {p, L, spec:d};
+  });
+
+  // ---- motion ----
+  function inState(s,p){
+    // s: {a,b,x,y,r,s,o}; start offset -> neutral
+    const k=ease(seg(p,s.a,s.b));
+    const sc0=num(s.s,1), o0=num(s.o,0);
+    return {
+      x:(s.x||0)*(1-k), y:(s.y||0)*(1-k), r:(s.r||0)*(1-k),
+      s: sc0+(1-sc0)*k, o: o0+(1-o0)*k
+    };
+  }
+  function outState(s,p){
+    // s: {c,d,x,y,r,s,o}; neutral -> end offset
+    const k=ease(seg(p,s.c,s.d));
+    const sc1=num(s.s,1), o1=num(s.o,0);
+    return {
+      x:(s.x||0)*k, y:(s.y||0)*k, r:(s.r||0)*k,
+      s: 1+(sc1-1)*k, o: 1+(o1-1)*k
+    };
+  }
+  function paint(p){
+    nodes.forEach(n=>{
+      const sp=n.spec;
+      let x=0,y=0,r=0,sc=1,o=1;
+      if(sp['in']){ const a=inState(sp['in'],p); x+=a.x; y+=a.y; r+=a.r; sc*=a.s; o*=a.o; }
+      // out = exit animation. Items whose exit ends at the very end of the scroll (d>=1)
+      // stay fully visible in the assembled final view; only mid-scroll exits (d<1) apply.
+      if(sp.out && num(sp.out.d,1)<1){ const b=outState(sp.out,p); x+=b.x; y+=b.y; r+=b.r; sc*=b.s; o*=b.o; }
+      n.el.style.opacity=o;
+      n.el.style.transform=`translate3d(${x}px,${y}px,0) rotate(${r}deg) scale(${sc})`;
+    });
+    paths.forEach(q=>{
+      const sp=q.spec;
+      const k=ease(seg(p,sp.draw[0],sp.draw[1]));
+      q.p.style.strokeDashoffset=q.L*(1-k);
+    });
+  }
+
+  // ---- scroll loop ----
+  function fit(){ stage.style.setProperty('--k', Math.min(innerWidth/1376, innerHeight/768)); }
+  function progress(){ const max=scroll.offsetHeight-innerHeight; return max>0 ? clamp(scrollY/max) : 0; }
+  let target=0, cur=0;
+  function loop(){
+    target=progress(); cur+=(target-cur)*0.12;
+    if(Math.abs(target-cur)<0.0005) cur=target;
+    paint(cur);
+    hint.style.opacity = scrollY>20 ? 0 : .8;
+    requestAnimationFrame(loop);
+  }
+  addEventListener('resize',fit); fit(); paint(0); requestAnimationFrame(loop);
+})();
+</script>
+</body></html>
