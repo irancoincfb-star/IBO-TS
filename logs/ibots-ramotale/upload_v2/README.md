@@ -1,29 +1,21 @@
-# upload_v2 — نسخه‌ی جدید FA (ثبت: 2026-12-31 UTC)
-
-این پوشه برای آپلود نسخه‌های جدید است تا با نام‌های قدیمی تداخل نکنند. بعد از آپلود، فایل‌ها را به مقصد نهایی منتقل می‌کنیم.
+# upload_v2 — نسخه‌ی جدید FA (به‌روز: 2026-12-31 UTC)
 
 ## فهرست ۱۱ فایل و مقصد
-| فایل | مقصد نهایی | حجم (بایت) | md5 |
+| فایل در این پوشه | نام نهایی | حجم (بایت) | git blob sha |
 |---|---|---|---|
-| build_fa.py | logs/ibots-ramotale/build/ | 21456 | c911555189c97e0c6570aef64e54ee1d |
-| engine.html | logs/ibots-ramotale/build/ (و outputs/ ، که هم‌اکنون همان نسخه است) | 5177 | fa93ef87e83f053a7ee2a935ef8360d1 |
-| ibots-fa-02.html | logs/ibots-ramotale/outputs/ | 275482 | 9b7d72e1dbf7e4e3bd19d2838dab9309 |
-| ibots-fa-03.html | logs/ibots-ramotale/outputs/ | 213048 | ea888c2d946de8c8ecbf268c432a10b9 |
-| ibots-fa-04.html | logs/ibots-ramotale/outputs/ | 156760 | 330ef04dfda06712faef1bdf12f72cec |
-| ibots-fa-05.html | logs/ibots-ramotale/outputs/ | 190396 | d074428036a747a0f4f35f0083e09493 |
-| ibots-fa-06.html | logs/ibots-ramotale/outputs/ | 204480 | 1f27b4248e1b4e10323698d7ca8569f1 |
-| ibots-fa-07.html | logs/ibots-ramotale/outputs/ | 185744 | 3c3667bdfe659b9ab64139a7841fd138 |
-| ibots-fa-08.html | logs/ibots-ramotale/outputs/ | 196121 | f8f2f343df3bfaae530406138538168d |
-| ibots-fa-09.html | logs/ibots-ramotale/outputs/ | 219058 | 68d42d9d57ffb51dcd05d4835a4a3a82 |
-| ibots-fa-deck.html | logs/ibots-ramotale/outputs/ | 568175 | 19a614d6d64ad0ed635bd9ffb93c83c4 |
+| build_fa.py | build_fa.py (مقصد: logs/ibots-ramotale/build/) | 21456 | 8ae9462338a97444bd066ef53e19fed5034b3b29 |
+| engine (1).html | engine.html | 5177 | 14bcc0736a68d85b1be228af734a43181724d47a |
+| ibots-fa-02 (1).html | ibots-fa-02.html | 275482 | 846b39e7718f5eec62d22214e1538f45c4dff476 |
+| ibots-fa-03 (1).html | ibots-fa-03.html | 213048 | e870ebb2cae38ca62b913966f4affa59542e31f6 |
+| ibots-fa-04 (1).html | ibots-fa-04.html | 156760 | a44c7b8f80bc8a15550d30f88fb1b1326fd4a060 |
+| ibots-fa-05 (1).html | ibots-fa-05.html | 190396 | 3e94ffab8422ad05d0b1babb6b1c057548377ff5 |
+| ibots-fa-06 (1).html | ibots-fa-06.html | 204480 | f923eaab35654a9a5e21b87bef262bfea2fa7823 |
+| ibots-fa-07 (1).html | ibots-fa-07.html | 185744 | a48951990384225007aacc99100c1cc7560363f2 |
+| ibots-fa-08 (1).html | ibots-fa-08.html | 196121 | add5a95c3b91250c30eefbbedec23e9c8b680c91 |
+| ibots-fa-09 (1).html | ibots-fa-09.html | 219058 | cec0db5148df27b84fcb71294f17fbd754fb54b4 |
+| ibots-fa-deck.html | ibots-fa-deck.html | 568175 | 8c87c5b0056289ff6a7ddafe4bb3d4513601e543 |
 
-## وضعیت در ریپو (در لحظه‌ی ثبت)
-- فایل‌های FA قبلی در `outputs/` حذف شدند (کامیت‌های 42bd645 تا 2801c65) و `build/build_fa.py` قبلی حذف شد (کامیت df76767).
-- نسخه‌های جدید هنوز در ریپو نیستند؛ در جست‌وجو هیچ فایل با نام «(۱)» یا نسخه‌ی جدید پیدا نشد.
-- `engine.html` در `outputs/` همان نسخه‌ی جدید است (sha برابر با `build/engine.html`).
-
-## روش بررسی بعد از آپلود
-md5 فایل‌های آپلودشده را با جدول بالا مقایسه کنید. اگر فایلی با پسوند «(1)» یا مشابه در ریپو دیده شد، بگویید تا مقصد را اصلاح کنم.
-
-## یادداشت دیپلوی
-Vercel را از روی ریپو با root روی `logs/ibots-ramotale/outputs` وصل می‌کنیم؛ بعد از آپلود کامل همه‌ی ۱۰ فایل HTML.
+## وضعیت
+- **همه‌ی ۱۱ فایل آپلود شده‌اند و sha همه با نسخه‌ی محلی برابر است** (بررسی انجام شد).
+- فایل‌های با «(1)» در نام به‌دلیل تداخل آپلود شده‌اند؛ تغییر نام فقط در رابط گیت‌هاب ممکن است.
+- دیپلوی روی Vercel: پروژه ساخته نشد. اپ GitHub وِرسِل به حساب `irancoincfb-star` دسترسی ندارد (خطای repo_not_found). برای ادامه باید در Vercel، اپ GitHub را برای این حساب یا این ریپو فعال کنید.
