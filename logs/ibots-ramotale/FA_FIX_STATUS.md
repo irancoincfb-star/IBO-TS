@@ -1,39 +1,45 @@
-# FA_FIX_STATUS — اصلاح باگ‌های FA (ثبت: 2026-12-31 UTC)
+# FA_FIX_STATUS — بازسازی و اصلاح FA (به‌روز: 2026-12-31 ~10:25 UTC)
 
-## ۱. آنچه در سورس (`build/build_fa.py`) اصلاح شده است — تأییدشده با خواندن کد
-| باگ | وضعیت در سورس | محل در کد |
-|---|---|---|
-| نگاشت محتوای FA-03..09 به EN | اصلاح شده؛ هر تابع محتوای درست را دارد (FA-03=ریاضیات در برابر هیجان، FA-04=مسیر پیوسته رشد، FA-05=اجرای بلادرنگ، FA-06=مستندات شفاف، FA-07=انضباط الگوریتمی، FA-08=تسخیر قله‌ها، FA-09=اسکن بلادرنگ) | `fa03()`..`fa09()` |
-| لوگوی صرافی‌های FA-02 (Binance/Bybit/Bitget اشتباه) | اصلاح شده؛ لوگوها از منبع فارسی برش داده می‌شوند، نه از EN | `fa02()`، `IMG(2,"exchanges",…)` |
-| ترتیب عدد/واحد در حباب‌های مالی (IRT، %، USDT) | اصلاح شده با `LTR()` (`unicode-bidi:isolate`) | `LTR()` در fa04..fa08 |
-| فونت Vazirmatn | اصلاح شده؛ به‌صورت base64 در `@font-face` جاسازی می‌شود | `page()` و `_vazir()` |
+## نتیجه
+- `build/build_fa.py` (سورس، از قبل اصلاح‌شده) **اجرا شد** و ۸ اسلاید FA (02..09) ساخته شد.
+- `build/engine.html` (قالب موتور، قبلاً در ریپو نبود) **اضافه شد** (کامیت `f52e7a8`).
+- تست Playwright: خطای JS = ۰، درخواست خارجی = ۰ برای هر ۸ فایل.
+- بررسی بصری: هر اسلاید با موکاپ اصلی مقایسه شد.
+- خروجی‌ها در `/mnt/user-data/outputs/` (ibots-fa-02..09.html و engine.html) هستند. **آپلود دستی به `logs/ibots-ramotale/outputs/` لازم است**: https://github.com/irancoincfb-star/IBO-TS/upload/main/logs/ibots-ramotale/outputs
+  (فایل‌های `outputs/ibots-fa-0N.html` در ریپو هنوز نسخه‌ی قدیمی و معیوب هستند تا آپلود جدید جایگزین شود.)
 
-**نتیجه:** سورس درست است. خروجی‌های HTML در `logs/ibots-ramotale/outputs/ibots-fa-0N.html` از قبل از این اصلاح هستند و **هنوز با باگ‌ها هستند**. آن فایل‌ها باید با همین سورس دوباره ساخته شوند.
+## باگ‌های لیست‌شده — وضعیت
+| باگ | وضعیت |
+|---|---|
+| محتوای FA-03..09 با اسلاید متناظر EN اشتباه بود | اصلاح شده و تأیید بصری شد (هر ۷ اسلاید عنوان و متن درست دارند) |
+| لوگوهای صرافی FA-02 (Binance/Bybit/Bitget) | اصلاح شده؛ اکنون Nobitex / Wallex / Arzplus نمایش داده می‌شود |
+| ترتیب عدد/واحد در حباب‌های مالی | اصلاح شده؛ `115,465,494 IRT`، `▲41.77%`، `62,564,054 IRT`، `▲58.57%`، `856.09 USDT` درست‌اند |
 
-## ۲. آنچه برای بازسازی لازم است و الان در ریپو یا کانتینر نیست
-1. `build/engine.html` — قالب موتور مشترک. در `build/` نیست (در ریپو وجود ندارد).
-2. `fonts/Vazirmatn.woff2` — از `rastikerdar/vazirmatn` (`webfonts/Vazirmatn[wght].woff2`).
-3. تصاویر کامل FA: `famock/fa-1.png` .. `fa-9.png`. اسکریپت این مسیر را انتظار دارد؛ در ریپو نام‌ها `IBO-TS_Algorithmic_Trading_Platform_-_Slide_N.png` و `…(2)_-_Slide_1.png` هستند. باید کپی/تغییر نام شوند.
-4. `rembg` با مدل `u2net` (نیاز به اینترنت برای دانلود مدل). در کانتینر نصب نیست و شبکه ندارد.
-5. `build/build_en09.py` که STATUS قبلی به آن ارجاع داده در ریپو نیست.
+## تغییری که در موتور اعمال شد (مهم)
+- در `build_fa.py` تصاویر با `OUT(…, d=1)` در پایان اسکرول محو می‌شدند و نمای نهایی خالی بود (گوشی‌ها، کارت‌ها ناپدید می‌شدند).
+- در `engine.html` انیمیشن خروج فقط وقتی اعمال می‌شود که `d < 1` باشد؛ نمای نهایی کامل است.
 
-## ۳. دستور بازسازی (روی ماشینی که اینترنت و rembg دارد)
+## باقی‌مانده (ناهماهنگی بصری، نه باگ محتوایی)
+1. FA-04: داخل تبلت، نمودار رشد (منحنی و شبکه‌ی داخلی) در قالب CSS نیست؛ موکاپ اصلی نمودار واقعی دارد.
+2. موج‌های پایین FA-06 و FA-08/09: در بازسازی به‌صورت میله‌های سبز یکنواخت هستند، نه شکل موج موکاپ.
+3. اعداد و متن: بازبینی ادبی و املایی توسط مالک توصیه می‌شود.
+
+## دستور بازسازی (برای تکرار)
 ```
 cd logs/ibots-ramotale
 mkdir -p fonts famock
-curl -L -o fonts/Vazirmatn.woff2 "https://github.com/rastikerdar/vazirmatn/raw/master/fonts/webfonts/Vazirmatn[wght].woff2"
-# famock/fa-N.png از assets/mockups یا marketing/store-screenshots/fa کپی و نام‌گذاری شوند
-pip install rembg opencv-python pillow numpy
-python3 build/build_fa.py 02 03 04 05 06 07 08 09
-# خروجی در out_fa/ibots-fa-NN.html
+curl -sSLg -o fonts/Vazirmatn.woff2 "https://github.com/rastikerdar/vazirmatn/raw/master/fonts/webfonts/Vazirmatn%5Bwght%5D.woff2"
+# famock/fa-1..9.png: کپی از marketing/store-screenshots/fa/ با نام‌های fa-N.png
+pip install --break-system-packages rembg onnxruntime opencv-python-headless pillow numpy playwright
+mkdir -p ~/.u2net && curl -sSL -o ~/.u2net/u2net.onnx https://github.com/danielgatis/rembg/releases/download/v0.0.0/u2net.onnx
+python3 build/build_fa.py 02 03 04 05 06 07 08 09    # خروجی: out_fa/ibots-fa-NN.html
 ```
-بعد فایل‌ها را در `logs/ibots-ramotale/outputs/` جایگزین کنید (آپلود: https://github.com/irancoincfb-star/IBO-TS/upload/main/logs/ibots-ramotale/outputs).
 
-## ۴. تأیید بصری لازم است
-- FA-02: لوگوهای Nobitex / Wallex / Arzplus را در خروجی نگاه کنید. مختصات `[145,520,385,110]` باید روی موکاپ فارسی تأیید شود.
-- FA-03..09: عنوان و متن باید با تصویر گوشی/نمودار همان اسلاید بخواند.
-- حباب‌های مالی: `115,465,494 IRT`، `▲41.77%`، `856.09 USDT` باید ترتیب درست داشته باشند.
+## ابزار QA
+- `qa.py` (Playwright، chromium): ۴ موقعیت اسکرول (۰، ۳۵٪، ۷۰٪، ۱۰۰٪)، شمارش خطای JS و درخواست خارجی.
+- نیاز به `playwright install chromium`.
 
-## ۵. وضعیت این نشست
-- بازسازی انجام نشد: ابزار (`rembg`، `engine.html`، فونت، PNGهای FA) در این کانتینر در دسترس نیست و شبکه‌ی bash بسته است.
-- خروجی‌های قدیمی در `outputs/` دست‌نخورده ماندند و هنوز باگ دارند.
+## گام بعد
+1. آپلود دستی فایل‌های `ibots-fa-02..09.html` به `logs/ibots-ramotale/outputs/`.
+2. EN-01 تا EN-09 در outputs: مطابق همین قالب `engine.html` بازسازی شوند تا یکنواخت باشند (در حال حاضر EN با موتور دیگری ساخته شده).
+3. رفع بندهای باقی‌مانده (نمودار FA-04، موج‌ها).
