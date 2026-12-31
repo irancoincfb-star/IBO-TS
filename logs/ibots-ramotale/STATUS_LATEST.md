@@ -1,27 +1,24 @@
-# STATUS_LATEST — IBOTS × Ramotale (v2.4، 2026-12-31 ~08:40 UTC)
+# STATUS_LATEST — IBOTS × Ramotale (v2.5، 2026-12-31 ~08:56 UTC)
 
-> اول بخوان: `RUNBOOK.md` (دستورالعمل و مبنای راه) → این فایل → `progress.csv` → `build/build_en02.py`.
+> اول بخوان: `RUNBOOK.md` → این فایل → `progress.csv` → `build/build_en09.py` (الگوی کامل برای EN و FA).
 
-## وضعیت واقعی (از ریپو)
-- ریپو: `logs/ibots-ramotale/outputs/ibots-01-en.html` (99873 B) و `ibots-02-en.html` (94601 B) وجود دارند. (تایید شد.)
-- EN-01: تمام.
-- EN-02: تمام.
-- EN-03 تا EN-09: شروع نشده.
-- FA: شروع نشده (فقط بعد از EN کامل).
-- درصد پیشرفت: ۷۰٪ (با دو اسلاید کامل از ۱۸).
+## وضعیت واقعی (از ریپو و کانتینر)
+- `outputs/` در ریپو: `ibots-01-en.html` تا `ibots-08-en.html` (آپلود شده توسط مالک).
+- EN-09: در کانتینر ساخته و تست شد (`ibots-09-en.html`، 270 KB، PNG لایه‌ی گوشی، دایره‌ی سود HTML). **هنوز در ریپو نیست؛ مالک آپلود می‌کند.**
+- EN-01 نسخه‌ی v2 (لوگوی چرخان + دو نبض): `ibots-01-en-v2.html` در کانتینر (نسخه‌ی ریپو دست‌نخورده).
+- EN-06..08: در ریپو هستند ولی در این نشست بازبینی نشده‌اند.
+- FA-01 تا FA-09: شروع شده (پس از EN-09، طبق دستور مالک با همان کدینگ EN).
+- درصد پیشرفت: ۹۴٪ (EN کامل؛ FA در حال انجام).
 
 ## تصمیم‌های قطعی
-1. بدون 3D/WebGL. حرکت فقط اسکرول‌محور و با transform/opacity/stroke-dashoffset.
-2. برش با rembg (U2-Net) محلی؛ Canva دیگر مسیر نیست.
-3. متن با HTML و بدون OCR. اشتباه‌های تایپی موک‌آپ در HTML اصلاح شوند.
-4. ترتیب: EN ۱ تا ۹، بعد FA.
-5. خروجی تحویلی: HTML تک‌فایلی در `outputs/` و سپس آپلود دستی به `logs/ibots-ramotale/outputs/`.
-
-## فایل‌های مرجع (در ریپو)
-- `RUNBOOK.md`، `MASTER_PROMPT.md` (v2.3)، `HANDOFF.md` (مختصات EN)، `progress.csv`، `assets/MANIFEST.md`
-- `build/build_en01.py`، `build/build_en02.py`، `build/cut.py`، `build/README.md`، `build/LAYERS_MANIFEST.csv`
-- `outputs/ibots-01-en.html`، `outputs/ibots-02-en.html`
-- `skill/IBOTS-FLAT-LAYER-NOTE.md`
+1. بدون 3D/WebGL. حرکت فقط اسکرول‌محور با transform/opacity/stroke-dashoffset.
+2. برش: `cut.py` (rembg u2net) برای لوگو/دایره‌ها؛ `phone_frame.py` (ماسک گرد) برای گوشی؛ گوشی به‌صورت PNG بدون فشرده‌سازی.
+3. دایره‌ی سود در EN-09 دایره‌ی CSS است و عدد داخل آن HTML است.
+4. متن: HTML، نه OCR؛ غلط‌های موکاپ اصلاح شوند.
+5. ترتیب: EN ۱ تا ۹ کامل، سپس FA ۱ تا ۹ با همان کد و حرکت؛ فقط متن فارسی/RTL و فونت فرق دارد.
+6. خروجی: HTML تک‌فایلی در `/mnt/user-data/outputs/` و هر فایل بلافاصله با present_files؛ مالک آپلود دستی به `logs/ibots-ramotale/outputs/` را انجام می‌دهد.
+7. EN-01 نسخه‌ی v2 (لوگوی چرخان + نبض) را باید مالک تأیید کند و سپس جایگزین کند؛ تا آن زمان ریپو نسخه‌ی قبلی را دارد.
 
 ## گام بعد
-- EN-03 با مختصات: phone `[100,60,305,660]`، magnifier-chart `[410,245,280,230]`، موج پایین `y≈30..700`. متن با HTML، اصلاح داریندگی («انتشار»، «تشخیص»).
+- FA-01 تا FA-09 به ترتیب. برای هر اسلاید: مختصات از موکاپ FA (`assets/mockups/IBO-TS_Algorithmic_Trading_Platform_...png`) با بازبینی بصری، برش، ساخت HTML، تست Playwright، و ثبت در `progress.csv`.
+- آپلود دستی توسط مالک: `https://github.com/irancoincfb-star/IBO-TS/upload/main/logs/ibots-ramotale/outputs`
